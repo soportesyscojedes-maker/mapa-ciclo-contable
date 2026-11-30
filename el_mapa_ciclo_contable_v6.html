@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>El Mapa del Ciclo Contable Comercial — Venezuela v6 (VEN-NIF &amp; SENIAT)</title>
+<style>
+/* ============================================================
+   TOKENS DE DISEÑO (pergamino + dashboard lateral)
+   ============================================================ */
+:root{
+  --bg-perg:#f5ebd4; --bg-perg-claro:#fbf6e9; --bg-perg-osc:#e3d1ab;
+  --oro:#a87721; --oro-suave:#d2b374; --oro-osc:#8b5b0e;
+  --tinta:#1f2933; --tinta-sec:#4a5568;
+  --marino:#163459; --verde:#1d6645; --terra:#a84222; --morado:#572b73;
+  --sombra:0 6px 18px rgba(31,41,51,.08);
+  --sombra-fuerte:0 12px 32px rgba(22,52,89,.14);
+  --r-xl:18px; --r-lg:12px; --r-md:9px;
+  --f-tit:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --f-txt:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sidebar-w:260px;
+  --header-h:auto;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;font-family:var(--f-txt);color:var(--tinta);
+  background-color:var(--bg-perg);
+  background-image:
+    radial-gradient(circle at 10% 12%,rgba(168,119,33,.14) 0,transparent 42%),
+    radial-gradient(circle at 90% 15%,rgba(22,52,89,.08) 0,transparent 45%),
+    radial-gradient(circle at 50% 92%,rgba(29,102,69,.07) 0,transparent 46%),
+    linear-gradient(180deg,var(--bg-perg-claro) 0,var(--bg-perg) 55%,var(--bg-perg-osc) 100%);
+  line-height:1.55;
+  overflow-x:hidden;
+}
+button{font-family:var(--f-txt);cursor:pointer;border:1px solid transparent;border-radius:var(--r-md);
+  font-size:.82rem;font-weight:600;padding:8px 12px;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:var(--tinta)}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+input,select,textarea{font-family:var(--f-txt);font-size:.84rem}
+
+/* ============================================================
+   LAYOUT: SIDEBAR + MAIN
+   ============================================================ */
+.app-header{
+  background:linear-gradient(180deg,rgba(255,253,247,.98),rgba(248,239,218,.98));
+  border-bottom:2px solid var(--oro);
+  box-shadow:var(--sombra-fuerte);
+  padding:14px 20px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:50;
+}
+.app-brand{display:flex;align-items:center;gap:10px}
+.app-brand-badge{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--marino),#234b7a);
+  color:#fde68a;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;box-shadow:0 4px 10px rgba(22,52,89,.3)
+}
+.app-brand h1{margin:0;font-family:var(--f-tit);font-size:1.02rem;color:var(--marino);line-height:1.2}
+.app-brand p{margin:0;font-size:.72rem;color:var(--oro-osc);font-weight:700}
+.app-header-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.company-select{padding:7px 11px;border-radius:8px;border:1.5px solid var(--marino);
+  background:#fff;font-weight:700;font-size:.82rem;color:var(--marino);max-width:240px}
+.btn-hamburger{display:none;background:var(--marino);color:#fff;padding:8px 10px;font-size:1.1rem}
+
+.app-shell{display:flex;min-height:calc(100vh - 70px)}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:linear-gradient(180deg,rgba(255,253,247,.98),rgba(245,235,212,.98));
+  border-right:2px solid var(--oro);
+  padding:16px 12px;
+  position:sticky;top:70px;height:calc(100vh - 70px);
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:6px;
+  z-index:40;
+}
+.sidebar-section{font-size:.68rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--oro-osc);padding:12px 8px 4px}
+.nav-btn{
+  width:100%;justify-content:flex-start;padding:10px 12px;font-size:.84rem;
+  background:transparent;border:1px solid transparent;color:var(--tinta);
+  border-radius:9px;text-align:left;font-weight:600;
+}
+.nav-btn:hover{background:rgba(168,119,33,.1);border-color:rgba(168,119,33,.3)}
+.nav-btn.active{
+  background:linear-gradient(90deg,var(--marino),#234b7a);
+  color:#fff;border-color:var(--marino);
+  box-shadow:0 4px 12px rgba(22,52,89,.25);
+}
+.nav-btn .nav-icon{font-size:1rem;width:22px;text-align:center;flex-shrink:0}
+
+/* MAIN */
+.main{
+  flex:1;min-width:0;padding:20px;
+  max-width:100%;overflow-x:hidden;
+}
+@media(min-width:1200px){.main{padding:26px 32px}}
+
+.card-map{
+  background:linear-gradient(180deg,rgba(255,253,247,.98),rgba(248,239,218,.98));
+  border:2px solid var(--oro);border-radius:var(--r-xl);
+  box-shadow:var(--sombra-fuerte),
+    inset 0 0 0 4px var(--bg-perg-claro),
+    inset 0 0 0 5px rgba(168,119,33,.3);
+}
+.card-panel{
+  background:linear-gradient(180deg,rgba(255,253,248,.97),rgba(250,242,223,.97));
+  border:1.5px solid var(--oro-suave);border-radius:var(--r-lg);box-shadow:var(--sombra);
+}
+
+/* Workspace */
+.workspace-section{display:none}
+.workspace-section.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   HERO / LEYENDA
+   ============================================================ */
+.hero-box{padding:18px 22px;margin-bottom:16px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;
+  border-radius:999px;background:rgba(22,52,89,.08);border:1px solid rgba(22,52,89,.25);
+  color:var(--marino);font-size:.74rem;font-weight:700;margin-bottom:8px}
+.hero-title{margin:0;font-family:var(--f-tit);font-size:clamp(1.35rem,2.6vw,2rem);
+  font-weight:700;color:var(--marino);line-height:1.2}
+.hero-sub{margin:6px 0 0;font-family:var(--f-tit);font-style:italic;
+  font-size:.92rem;color:#5a3f12}
+
+.legend-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px}
+@media(min-width:720px){.legend-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1120px){.legend-grid{grid-template-columns:repeat(4,1fr)}}
+.legend-card{padding:12px 14px;border-left:4px solid var(--marino)}
+.legend-card.p-docs{border-left-color:var(--marino)}
+.legend-card.p-books{border-left-color:var(--verde)}
+.legend-card.p-adjust{border-left-color:var(--morado)}
+.legend-card.p-close{border-left-color:var(--terra)}
+.legend-kicker{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;
+  font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend-title{margin:0;font-family:var(--f-tit);font-size:.94rem;font-weight:700}
+.legend-desc{margin:3px 0 0;font-size:.76rem;color:var(--tinta-sec)}
+
+/* ============================================================
+   MAPA SVG
+   ============================================================ */
+.map-layout{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:1140px){.map-layout{grid-template-columns:7fr 5fr;align-items:start}}
+.map-card{padding:16px}
+.map-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:12px}
+.map-title{margin:0;font-family:var(--f-tit);font-size:1.1rem;color:var(--marino)}
+.map-sub{margin:2px 0 0;font-size:.78rem;color:var(--tinta-sec)}
+.status-pill{padding:4px 11px;border-radius:999px;background:#fef3c7;
+  border:1px solid #d97706;color:#78350f;font-size:.72rem;font-weight:700}
+.svg-box{width:100%;overflow:hidden;border-radius:var(--r-lg);
+  border:1.5px solid rgba(168,119,33,.55);background:#f6ecd4}
+svg#commercialCycleSvg{display:block;width:100%;height:auto;user-select:none}
+.station-node{cursor:pointer;transition:opacity .25s,filter .2s}
+.station-node:hover{filter:drop-shadow(0 5px 10px rgba(22,52,89,.25))}
+.station-node.active .node-ring{stroke:#eab308;stroke-width:4.5;
+  filter:drop-shadow(0 0 8px rgba(168,119,33,.75))}
+.map-footer-note{margin-top:12px;padding:10px 14px;border-radius:var(--r-md);
+  background:rgba(22,52,89,.05);border:1px dashed rgba(22,52,89,.35);
+  font-size:.8rem;color:var(--tinta)}
+
+.side-stack{display:flex;flex-direction:column;gap:14px}
+.detail-box{padding:16px}
+.detail-meta-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;margin-bottom:12px}
+.phase-tag{padding:3px 11px;border-radius:999px;font-size:.72rem;font-weight:700;
+  border:1px solid transparent}
+.step-label{font-size:.78rem;font-weight:700;color:var(--tinta-sec)}
+.detail-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.detail-circle{width:42px;height:42px;flex-shrink:0;border-radius:12px;
+  background:var(--marino);color:#fff;font-family:var(--f-tit);font-size:1.15rem;
+  font-weight:700;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 12px rgba(22,52,89,.22)}
+.detail-title{margin:0;font-family:var(--f-tit);font-size:clamp(1.05rem,1.9vw,1.32rem);
+  font-weight:700;color:var(--marino);line-height:1.24}
+.detail-sub{margin:3px 0 0;font-family:var(--f-tit);font-style:italic;
+  font-size:.82rem;color:var(--oro-osc)}
+.panel-block{margin-bottom:10px;padding:10px 13px;border-radius:var(--r-md);
+  background:rgba(255,255,255,.8);border:1px solid rgba(168,119,33,.34)}
+.panel-block-title{margin:0 0 5px;font-size:.7rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--marino)}
+.panel-block p{margin:0;font-size:.85rem}
+.norm-block{margin-bottom:10px;padding:10px 13px;border-radius:var(--r-md);
+  background:rgba(87,43,115,.06);border:1px solid rgba(87,43,115,.28)}
+.norm-block .panel-block-title{color:var(--morado)}
+.entry-box{margin-bottom:10px;padding:11px 13px;border-radius:var(--r-md);
+  background:#f3f7fb;border:1px solid rgba(22,52,89,.25)}
+.entry-box .panel-block-title{color:var(--marino);margin-bottom:6px}
+.entry-pre{margin:0;padding:9px 11px;border-radius:7px;background:#fff;
+  border:1px solid #cbd5e1;font-family:var(--f-mono);font-size:.73rem;
+  line-height:1.45;color:#0f172a;white-space:pre-wrap;overflow-x:auto}
+.mini-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+@media(min-width:600px){.mini-grid{grid-template-columns:1fr 1fr}}
+.doc-box{padding:10px 12px;border-radius:var(--r-md);
+  background:rgba(29,102,69,.06);border:1px solid rgba(29,102,69,.28)}
+.doc-box .panel-block-title{color:var(--verde)}
+.ctrl-box{padding:10px 12px;border-radius:var(--r-md);
+  background:rgba(168,66,34,.07);border:1px solid rgba(168,66,34,.3)}
+.ctrl-box .panel-block-title{color:var(--terra)}
+.bullet-list{margin:0;padding-left:15px;font-size:.78rem}
+.bullet-list li{margin-bottom:3px}
+.nav-step-buttons{padding-top:12px;border-top:1px solid rgba(168,119,33,.35);
+  display:flex;gap:8px}
+.nav-step-buttons button{flex:1;padding:9px 12px}
+.btn-prev{background:#fff;color:var(--tinta);border-color:var(--oro)}
+.btn-next{background:var(--marino);color:#fff;border-color:var(--marino)}
+.quick-card{padding:14px 16px}
+.quick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.quick-head h3{margin:0;font-family:var(--f-tit);font-size:.95rem;color:var(--marino)}
+.quick-grid{display:grid;grid-template-columns:1fr;gap:6px;max-height:320px;
+  overflow-y:auto;padding-right:3px}
+@media(min-width:600px){.quick-grid{grid-template-columns:1fr 1fr}}
+.quick-btn{width:100%;text-align:left;justify-content:flex-start;padding:7px 9px;
+  background:rgba(255,255,255,.78);border-color:rgba(168,119,33,.3);
+  color:var(--tinta);font-size:.76rem}
+.quick-btn.current{background:#fef3c7;border-color:var(--oro);
+  box-shadow:0 2px 6px rgba(168,119,33,.22)}
+.quick-num{width:20px;height:20px;flex-shrink:0;border-radius:50%;color:#fff;
+  font-size:.68rem;font-weight:700;display:inline-flex;align-items:center;
+  justify-content:center}
+
+/* ============================================================
+   TABLAS / COA / LEGAL / CHECKLIST / ERP / EE.FF.
+   ============================================================ */
+.coa-card,.fs-box,.check-card-box{padding:18px}
+@media(min-width:768px){.coa-card,.fs-box,.check-card-box{padding:24px}}
+.coa-header,.fs-header,.check-top-bar{display:flex;flex-wrap:wrap;align-items:flex-end;
+  justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:12px;
+  border-bottom:1px solid rgba(168,119,33,.38)}
+.coa-header h2,.fs-header h2,.check-top-bar h2{margin:0;font-family:var(--f-tit);
+  font-size:1.2rem;color:var(--marino)}
+.coa-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.search-input{flex:1;min-width:220px;padding:8px 12px;border-radius:var(--r-md);
+  border:1.5px solid var(--oro-suave);background:#fff;font-size:.84rem;color:var(--tinta)}
+.search-input:focus{outline:none;border-color:var(--marino);
+  box-shadow:0 0 0 3px rgba(22,52,89,.12)}
+.rubro-pills{display:flex;flex-wrap:wrap;gap:6px}
+.rubro-btn,.law-cat-btn{padding:6px 11px;font-size:.76rem;background:rgba(255,255,255,.85);
+  border-color:var(--oro-suave);color:var(--tinta)}
+.rubro-btn.active,.law-cat-btn.active{background:var(--verde);color:#fff;border-color:var(--verde)}
+.table-wrap{width:100%;overflow-x:auto;border-radius:var(--r-lg);
+  border:1px solid rgba(168,119,33,.45);background:#fff}
+table.coa-table{width:100%;border-collapse:collapse;font-size:.82rem;text-align:left}
+table.coa-table thead{background:var(--marino);color:#fff}
+table.coa-table th,table.coa-table td{padding:10px 12px;
+  border-bottom:1px solid #e2e8f0;vertical-align:top}
+table.coa-table th{font-size:.72rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:700}
+table.coa-table tbody tr:hover{background:#fdf7e7}
+.code-cell{font-family:var(--f-mono);font-weight:700;color:var(--marino);white-space:nowrap}
+.badge-nat{display:inline-block;padding:2px 8px;border-radius:999px;
+  font-size:.68rem;font-weight:700}
+.nat-deudora{background:rgba(22,52,89,.1);color:var(--marino)}
+.nat-acreedora{background:rgba(29,102,69,.12);color:var(--verde)}
+.law-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.law-grid{grid-template-columns:repeat(2,1fr)}}
+.law-card{padding:14px 16px;border-radius:var(--r-lg);background:#fff;
+  border:1.5px solid rgba(168,119,33,.45);box-shadow:0 4px 12px rgba(15,23,42,.04);
+  display:flex;flex-direction:column;gap:7px}
+.law-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.law-badge{padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:800;
+  text-transform:uppercase;background:rgba(22,52,89,.09);color:var(--marino)}
+.law-ref{font-family:var(--f-mono);font-size:.72rem;font-weight:700;color:var(--morado)}
+.law-title{margin:0;font-family:var(--f-tit);font-size:1rem;color:var(--tinta)}
+.law-concept{margin:0;font-size:.79rem;color:var(--tinta-sec)}
+.law-where{margin-top:auto;padding-top:7px;border-top:1px dashed #cbd5e1;
+  font-size:.73rem;color:var(--verde);font-weight:600}
+.progress-badge{padding:5px 12px;border-radius:999px;background:rgba(29,102,69,.12);
+  border:1px solid rgba(29,102,69,.35);color:var(--verde);font-size:.78rem;font-weight:700}
+.check-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.check-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1140px){.check-grid{grid-template-columns:repeat(3,1fr)}}
+.op-check-item{padding:14px;border-radius:var(--r-lg);background:rgba(255,255,255,.86);
+  border:1.5px solid rgba(168,119,33,.42);display:flex;flex-direction:column;
+  justify-content:space-between;gap:10px}
+.op-check-item.done{background:rgba(29,102,69,.06);border-color:rgba(29,102,69,.55)}
+.op-check-head{display:flex;align-items:flex-start;gap:9px}
+.op-check-head input[type="checkbox"]{width:17px;height:17px;margin-top:2px;
+  accent-color:var(--verde);cursor:pointer;flex-shrink:0}
+.op-check-title{margin:0;font-family:var(--f-tit);font-size:.94rem;font-weight:700}
+.op-check-phase{font-size:.68rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.06em;display:block;margin-bottom:2px}
+.op-check-desc{margin:5px 0 0;font-size:.78rem;color:var(--tinta-sec)}
+.op-check-foot{display:flex;justify-content:flex-end}
+.btn-open-stage{padding:5px 10px;font-size:.73rem;background:#f3e4c2;
+  color:#493008;border-color:var(--oro)}
+
+/* ERP / EE.FF. / inflación */
+.fs-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:16px;padding:12px 14px;border-radius:var(--r-lg);
+  background:rgba(22,52,89,.05);border:1px solid rgba(22,52,89,.2)}
+.fs-mode-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-fs-mode{background:#fff;color:var(--tinta);border-color:var(--oro-suave);font-size:.78rem}
+.btn-fs-mode.active{background:var(--morado);color:#fff;border-color:var(--morado);
+  box-shadow:0 3px 10px rgba(87,43,115,.22)}
+.fs-builder-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:18px}
+@media(min-width:1120px){.fs-builder-grid{grid-template-columns:5fr 7fr;align-items:start}}
+.journal-panel{padding:14px;border-radius:var(--r-lg);background:rgba(255,255,255,.92);
+  border:1.5px solid rgba(168,119,33,.45)}
+.journal-panel h3{margin:0 0 5px;font-family:var(--f-tit);font-size:1rem;color:var(--marino)}
+.journal-form{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0;
+  padding:10px;border-radius:var(--r-md);background:#fbf6e9;border:1px dashed var(--oro)}
+@media(min-width:560px){.journal-form{grid-template-columns:2fr 1fr 1fr}}
+.journal-form select,.journal-form input{width:100%;padding:7px 9px;border-radius:7px;
+  border:1px solid #cbd5e1;font-size:.8rem;background:#fff;color:var(--tinta)}
+.journal-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.btn-add-entry{background:var(--verde);color:#fff;font-size:.77rem;padding:7px 11px}
+.btn-reset-entries{background:#fff;color:var(--terra);border-color:rgba(168,66,34,.45);
+  font-size:.77rem;padding:7px 11px}
+.journal-list{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;
+  gap:7px;padding-right:3px}
+.j-item{padding:8px 10px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;
+  font-size:.75rem;display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+.j-item strong{color:var(--marino);display:block;font-size:.78rem}
+.j-item-meta{font-family:var(--f-mono);font-size:.7rem;color:#334155;margin-top:2px}
+.j-item-actions{display:flex;gap:3px;flex-shrink:0}
+.btn-mini{font-size:.7rem;padding:3px 6px;border-radius:5px}
+.btn-edit{background:#fef3c7;color:#78350f;border:1px solid #d97706}
+.btn-del{background:#fef2f2;color:#991b1b;border:1px solid #ef4444}
+.statements-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.fs-sheet{padding:16px;border-radius:var(--r-lg);background:#fff;
+  border:1.5px solid rgba(22,52,89,.28);box-shadow:0 6px 18px rgba(15,23,42,.05)}
+.fs-sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px;padding-bottom:9px;margin-bottom:10px;border-bottom:2px solid var(--marino)}
+.fs-sheet-title{margin:0;font-family:var(--f-tit);font-size:1.03rem;color:var(--marino)}
+.fs-niif-pill{padding:3px 10px;border-radius:999px;background:rgba(87,43,115,.1);
+  border:1px solid rgba(87,43,115,.3);color:var(--morado);font-size:.68rem;
+  font-weight:800;text-transform:uppercase}
+table.fs-table{width:100%;border-collapse:collapse;font-size:.79rem}
+table.fs-table td{padding:6px 7px;border-bottom:1px solid #f1f5f9}
+table.fs-table td.amt{text-align:right;font-family:var(--f-mono);
+  font-weight:600;white-space:nowrap}
+table.fs-table tr.cat-row td{background:#f8fafc;font-weight:800;font-size:.71rem;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--marino);padding-top:9px}
+table.fs-table tr.cat-niif18 td{background:rgba(87,43,115,.08);color:var(--morado)}
+table.fs-table tr.subtotal-row td{background:#fef9ec;font-weight:700;
+  border-top:1.5px solid #d4b372;border-bottom:1.5px solid #d4b372;color:#493008}
+table.fs-table tr.total-row td{background:var(--marino);color:#fff;font-weight:700}
+.niif18-diff-card{margin-top:12px;padding:11px 13px;border-radius:var(--r-md);
+  background:rgba(87,43,115,.06);border:1px solid rgba(87,43,115,.25);
+  font-size:.78rem;color:var(--tinta)}
+.niif18-diff-card strong{color:var(--morado)}
+
+.erp-subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid rgba(168,119,33,.35)}
+.btn-subtab{background:#fff;border-color:var(--oro-suave);color:var(--tinta);
+  font-size:.78rem;padding:7px 11px}
+.btn-subtab.active{background:var(--marino);color:#fff;border-color:var(--marino)}
+.erp-pane{display:none}
+.erp-pane.active{display:block}
+
+.check-alert-box{padding:10px 12px;border-radius:8px;background:#fefce8;
+  border:1px solid #eab308;font-size:.78rem;margin-top:9px}
+.check-alert-box label{display:flex;align-items:center;gap:7px;font-weight:700;
+  color:#713f12;cursor:pointer;margin-bottom:4px;font-size:.76rem}
+.check-alert-box.ok{background:#f0fdf4;border-color:#22c55e}
+.check-alert-box.warn{background:#fffbeb;border-color:#f59e0b}
+.check-alert-box.danger{background:#fef2f2;border-color:#ef4444}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:9px;margin-bottom:14px}
+.kpi-card{padding:10px 12px;border-radius:var(--r-md);background:#fff;
+  border:1px solid rgba(168,119,33,.45)}
+.kpi-card span{display:block;font-size:.68rem;font-weight:700;
+  text-transform:uppercase;color:var(--tinta-sec)}
+.kpi-card strong{display:block;font-family:var(--f-mono);font-size:.98rem;
+  color:var(--marino);margin-top:2px}
+.kpi-card.alert strong{color:var(--terra)}
+
+/* Hablador */
+.speech-bubble{position:relative;margin-top:10px;padding:11px 14px;
+  border-radius:12px;font-size:.8rem;line-height:1.45;border:1.5px solid #cbd5e1;
+  background:#f8fafc;box-shadow:0 6px 16px rgba(15,23,42,.06);transition:.25s}
+.speech-bubble::before{content:"";position:absolute;top:-8px;left:22px;
+  width:14px;height:14px;background:inherit;border-left:inherit;
+  border-top:inherit;transform:rotate(45deg)}
+.speech-bubble.tone-info{background:#eff6ff;border-color:#3b82f6;color:#1e3a8a}
+.speech-bubble.tone-warn{background:#fffbeb;border-color:#f59e0b;color:#78350f}
+.speech-bubble.tone-error{background:#fef2f2;border-color:#ef4444;color:#7f1d1d}
+.speech-bubble.tone-ok{background:#ecfdf5;border-color:#10b981;color:#064e3b}
+.speech-head{display:flex;align-items:center;gap:7px;font-weight:800;
+  margin-bottom:3px;text-transform:uppercase;font-size:.7rem;letter-spacing:.05em}
+
+/* Multi-línea factura */
+.invoice-lines-table{width:100%;border-collapse:collapse;font-size:.78rem;margin:8px 0}
+.invoice-lines-table th{background:rgba(22,52,89,.08);padding:6px 7px;text-align:left;
+  font-size:.7rem;text-transform:uppercase;color:var(--marino);
+  border-bottom:1px solid rgba(22,52,89,.2)}
+.invoice-lines-table td{padding:5px 7px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.invoice-lines-table input,.invoice-lines-table select{width:100%;padding:5px 6px;
+  border-radius:5px;border:1px solid #cbd5e1;font-size:.75rem;background:#fff;color:var(--tinta)}
+.invoice-lines-table input.num{text-align:right;font-family:var(--f-mono)}
+.btn-add-line{background:rgba(29,102,69,.1);color:var(--verde);border:1px solid var(--verde);
+  font-size:.74rem;padding:5px 9px}
+.invoice-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  padding:9px 11px;background:rgba(29,102,69,.06);
+  border:1px solid rgba(29,102,69,.3);border-radius:var(--r-md);margin-top:7px}
+.invoice-totals div{text-align:right}
+.invoice-totals span{display:block;font-size:.68rem;font-weight:700;
+  text-transform:uppercase;color:var(--tinta-sec)}
+.invoice-totals strong{display:block;font-family:var(--f-mono);font-size:.95rem;
+  color:var(--verde);margin-top:2px}
+
+/* Modales */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.58);display:none;
+  align-items:center;justify-content:center;padding:16px;z-index:999;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal-card{width:100%;max-width:560px;padding:20px;border-radius:var(--r-xl);
+  background:#fffdf8;border:2px solid var(--oro);box-shadow:0 24px 48px rgba(15,23,42,.25)}
+.modal-card.modal-wide{max-width:940px;max-height:90vh;overflow-y:auto}
+.modal-card h3{margin:0 0 12px;font-family:var(--f-tit);color:var(--marino);font-size:1.1rem}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.form-grid-2{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+@media(min-width:520px){.form-grid-2{grid-template-columns:1fr 1fr}}
+.field-group label{display:block;font-size:.72rem;font-weight:700;
+  color:var(--tinta-sec);margin-bottom:3px}
+.field-group input,.field-group select,.field-group textarea{width:100%;
+  padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;font-size:.8rem;
+  background:#fff;color:var(--tinta)}
+.field-group textarea{resize:vertical;min-height:70px}
+
+/* Notas */
+.note-card{padding:14px;border-radius:var(--r-lg);background:#fff;
+  border:1.5px solid rgba(22,52,89,.25);margin-bottom:12px}
+.note-card h4{margin:0 0 6px;font-family:var(--f-tit);color:var(--marino);font-size:.94rem}
+.note-card textarea{width:100%;padding:9px 11px;border-radius:7px;
+  border:1px solid #cbd5e1;font-family:var(--f-txt);font-size:.82rem;
+  min-height:80px;resize:vertical;background:#fbfdff;color:var(--tinta)}
+.note-card .note-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:7px}
+
+/* Toast */
+.toast-banner{padding:10px 14px;border-radius:var(--r-md);
+  background:var(--marino);color:#f8fafc;font-size:.82rem;
+  position:fixed;bottom:20px;right:20px;z-index:9999;
+  display:none;align-items:center;gap:12px;box-shadow:var(--sombra-fuerte);
+  max-width:360px}
+.toast-banner.show{display:flex;animation:slideIn .3s ease}
+.toast-banner.error{background:var(--terra)}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+.toast-close{background:transparent;color:#fde68a;padding:2px 6px;font-size:.9rem}
+
+/* Dossier PDF */
+.dossier-paper{background:#fff;border:1px solid #94a3b8;padding:28px;color:#0f172a;
+  font-family:"Times New Roman",Georgia,serif}
+.dossier-letterhead{border-bottom:3px double #163459;padding-bottom:12px;
+  margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:flex-start;gap:12px}
+.dossier-letterhead h2{margin:0;font-size:1.35rem;color:#163459;text-transform:uppercase}
+.dossier-meta-right{text-align:right;font-family:var(--f-txt);font-size:.78rem;color:#334155}
+.dossier-section-title{margin:18px 0 8px;padding:5px 10px;background:#f1f5f9;
+  border-left:4px solid #163459;font-family:var(--f-txt);font-size:.85rem;
+  font-weight:800;text-transform:uppercase;color:#163459}
+.dossier-signatures{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);
+  gap:32px;text-align:center;font-family:var(--f-txt);font-size:.8rem}
+.sig-line{border-top:1px solid #0f172a;padding-top:6px;margin-top:32px}
+
+footer{margin-top:24px;padding-top:12px;border-top:1px solid rgba(168,119,33,.45);
+  text-align:center;font-size:.75rem;color:var(--tinta-sec)}
+
+/* ============================================================
+   RESPONSIVE: hamburguesa en mobile
+   ============================================================ */
+@media(max-width:980px){
+  .btn-hamburger{display:inline-flex}
+  .sidebar{
+    position:fixed;top:0;left:-100%;height:100vh;
+    transition:left .25s ease;box-shadow:4px 0 20px rgba(0,0,0,.3);
+    padding-top:70px;
+  }
+  .sidebar.open{left:0}
+  .app-shell{display:block}
+  .main{padding:16px}
+}
+@media(max-width:600px){
+  .app-brand h1{font-size:.88rem}
+  .company-select{max-width:140px;font-size:.76rem}
+  .invoice-totals{grid-template-columns:1fr}
+  .invoice-lines-table th,.invoice-lines-table td{font-size:.7rem;padding:4px 5px}
+}
+
+/* ============================================================
+   IMPRESIÓN
+   ============================================================ */
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  .no-print,.app-header,.sidebar,footer{display:none !important}
+  .app-shell{display:block}
+  .main{padding:0}
+  body.printing-dossier .main{display:none !important}
+  body.printing-dossier #corporatePdfModal{
+    position:static !important;display:block !important;background:#fff !important;padding:0 !important
+  }
+  body.printing-dossier #corporatePdfModal .modal-card{
+    max-width:100% !important;max-height:none !important;border:none !important;
+    box-shadow:none !important;padding:0 !important
+  }
+  body.printing-doc .main,body.printing-doc .app-header,
+  body.printing-doc .sidebar,body.printing-doc footer{display:none !important}
+  body.printing-doc #printArea{display:block !important}
+  .card-map,.card-panel,.panel-block,.norm-block,.entry-box,.doc-box,.ctrl-box{
+    box-shadow:none !important;background:#fff !important}
+  .print-break{break-inside:avoid}
+}
+#printArea{display:none}
+#printArea .print-doc{page-break-after:always;padding:12mm;font-family:"Times New Roman",Georgia,serif;color:#000}
+#printArea .print-doc:last-child{page-break-after:auto}
+.print-doc h1{font-size:16pt;margin:0 0 2mm;text-align:center}
+.print-doc h2{font-size:12pt;margin:4mm 0 2mm;border-bottom:1px solid #000;padding-bottom:1mm}
+.print-doc .doc-meta{font-size:9.5pt;text-align:center;margin-bottom:4mm;color:#333}
+.print-doc table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:2mm 0}
+.print-doc table th,.print-doc table td{border:1px solid #888;padding:1.5mm 2mm}
+.print-doc table th{background:#eee;text-align:left}
+.print-doc table td.amt{text-align:right;font-family:"Courier New",monospace}
+.print-doc .sign{margin-top:14mm;display:flex;justify-content:space-around;
+  font-size:9pt;text-align:center}
+.print-doc .sign div{border-top:1px solid #000;padding-top:1mm;width:40%}
+.print-doc .notes{font-size:9.5pt;line-height:1.35}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER GLOBAL
+     ============================================================ -->
+<header class="app-header no-print">
+  <div class="app-brand">
+    <button type="button" class="btn-hamburger" id="hamburgerBtn" aria-label="Menú">☰</button>
+    <div class="app-brand-badge">🧭</div>
+    <div>
+      <h1>Suite Contable Comercial Venezuela</h1>
+      <p>VEN-NIF · NIIF 18 · SENIAT · v6</p>
+    </div>
+  </div>
+  <div class="app-header-actions">
+    <select id="companySelector" class="company-select" aria-label="Empresa activa"></select>
+    <button type="button" id="openNewCompanyBtn" style="background:var(--verde);color:#fff;font-size:.78rem">+ Empresa</button>
+    <button type="button" id="openCorpPdfBtn" style="background:var(--morado);color:#fff;font-size:.78rem">📄 PDF Corporativo</button>
+    <button type="button" id="exportJsonBtn" style="background:var(--oro-osc);color:#fff;font-size:.78rem">⬇ JSON</button>
+    <button type="button" id="importJsonBtn" style="background:#64748b;color:#fff;font-size:.78rem">⬆ Restaurar</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     SHELL: SIDEBAR + MAIN
+     ============================================================ -->
+<div class="app-shell">
+
+  <!-- SIDEBAR IZQUIERDO -->
+  <aside class="sidebar no-print" id="sidebar">
+    <div class="sidebar-section">Navegación</div>
+    <button type="button" class="nav-btn active" data-tab="MAP"><span class="nav-icon">🗺️</span> Mapa Guía</button>
+    <button type="button" class="nav-btn" data-tab="ERP"><span class="nav-icon">🧾</span> Gestión y Libros</button>
+    <button type="button" class="nav-btn" data-tab="FS"><span class="nav-icon">📊</span> Estados Financieros</button>
+    <button type="button" class="nav-btn" data-tab="INFL"><span class="nav-icon">📈</span> Ajuste Inflación</button>
+    <button type="button" class="nav-btn" data-tab="LAWS"><span class="nav-icon">⚖️</span> Compendio Legal</button>
+    <button type="button" class="nav-btn" data-tab="COA"><span class="nav-icon">📒</span> Plan de Cuentas</button>
+    <button type="button" class="nav-btn" data-tab="CHECK"><span class="nav-icon">✅</span> Checklist</button>
+    <button type="button" class="nav-btn" data-tab="NOTES"><span class="nav-icon">📝</span> Notas Revelatorias</button>
+
+    <div class="sidebar-section">Exportación</div>
+    <button type="button" class="nav-btn" id="exportSvgSideBtn"><span class="nav-icon">⬇</span> Exportar Mapa SVG</button>
+    <button type="button" class="nav-btn" id="printCurrentSideBtn"><span class="nav-icon">🖨</span> Imprimir Vista Actual</button>
+
+    <div class="sidebar-section" style="margin-top:auto">Empresa Activa</div>
+    <div id="sidebarCompanyInfo" style="padding:6px 8px;font-size:.73rem;color:var(--tinta-sec);line-height:1.5"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- VISTA MAPA -->
+    <section id="viewMAP" class="workspace-section active">
+      <div class="hero-box card-map print-break">
+        <div class="hero-badge"><span>🧭</span><span>Carta de Navegación Contable · Venezuela</span></div>
+        <h2 class="hero-title">El Mapa del Ciclo Contable Comercial</h2>
+        <p class="hero-sub">De la factura al Estado Financiero en 10 estaciones · VEN-NIF, NIIF 18 y SENIAT</p>
+      </div>
+      <section class="legend-grid print-break">
+        <article class="card-panel legend-card p-docs">
+          <div class="legend-kicker" style="color:var(--marino)"><span class="dot" style="background:var(--marino)"></span><span>Tramo I · Est. 1–2</span></div>
+          <h3 class="legend-title">Soportes y Partida Doble</h3>
+          <p class="legend-desc">Facturas, retenciones, IVA/IGTF y ecuación patrimonial.</p>
+        </article>
+        <article class="card-panel legend-card p-books">
+          <div class="legend-kicker" style="color:var(--verde)"><span class="dot" style="background:var(--verde)"></span><span>Tramo II · Est. 3–5</span></div>
+          <h3 class="legend-title">Libros, Kardex y Mayor</h3>
+          <p class="legend-desc">Diario, Compra/Venta, Kardex y Mayor.</p>
+        </article>
+        <article class="card-panel legend-card p-adjust">
+          <div class="legend-kicker" style="color:var(--morado)"><span class="dot" style="background:var(--morado)"></span><span>Tramo III · Est. 6–7</span></div>
+          <h3 class="legend-title">Comprobación y Ajustes</h3>
+          <p class="legend-desc">Balance, depreciación, deterioro y reexpresión.</p>
+        </article>
+        <article class="card-panel legend-card p-close">
+          <div class="legend-kicker" style="color:var(--terra)"><span class="dot" style="background:var(--terra)"></span><span>Tramo IV · Est. 8–10</span></div>
+          <h3 class="legend-title">EE.FF. y Cierre</h3>
+          <p class="legend-desc">Resultados NIIF 18, situación, flujos y cierre.</p>
+        </article>
+      </section>
+      <div class="map-layout">
+        <div class="card-map map-card print-break">
+          <div class="map-top">
+            <div>
+              <h3 class="map-title">Ruta del Ciclo Contable</h3>
+              <p class="map-sub">Selecciona una estación para ver su ficha.</p>
+            </div>
+            <span id="activeStagePill" class="status-pill">Estación 1 de 10</span>
+          </div>
+          <div class="svg-box">
+            <svg id="commercialCycleSvg" viewBox="0 0 1000 1120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa del ciclo contable">
+              <defs>
+                <radialGradient id="pergaminoCarta" cx="50%" cy="45%" r="68%">
+                  <stop offset="0%" stop-color="#FFFDF8"/><stop offset="62%" stop-color="#F7ECD3"/><stop offset="100%" stop-color="#E6D4AE"/>
+                </radialGradient>
+                <filter id="sombraEstacion" x="-25%" y="-25%" width="150%" height="150%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.22"/>
+                </filter>
+                <marker id="flechaDorada" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#a87721"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="1000" height="1120" fill="url(#pergaminoCarta)"/>
+              <g stroke="#c6a96e" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.45">
+                <line x1="250" y1="30" x2="250" y2="1090"/><line x1="500" y1="30" x2="500" y2="1090"/>
+                <line x1="750" y1="30" x2="750" y2="1090"/><line x1="30" y1="280" x2="970" y2="280"/>
+                <line x1="30" y1="560" x2="970" y2="560"/><line x1="30" y1="840" x2="970" y2="840"/>
+              </g>
+              <rect x="18" y="18" width="964" height="1084" rx="18" fill="none" stroke="#a87721" stroke-width="2.5" stroke-dasharray="10 5" opacity="0.75"/>
+              <rect x="26" y="26" width="948" height="1068" rx="14" fill="none" stroke="#163459" stroke-width="1" opacity="0.35"/>
+              <g transform="translate(888,96)" opacity="0.84">
+                <circle cx="0" cy="0" r="42" fill="#fffdf7" stroke="#a87721" stroke-width="1.6"/>
+                <circle cx="0" cy="0" r="34" fill="none" stroke="#163459" stroke-width="0.8" stroke-dasharray="3 3"/>
+                <polygon points="0,-32 6.5,-6.5 32,0 6.5,6.5 0,32 -6.5,6.5 -32,0 -6.5,-6.5" fill="#163459" stroke="#a87721" stroke-width="1"/>
+                <circle cx="0" cy="0" r="5" fill="#eab308" stroke="#163459" stroke-width="1.2"/>
+                <text x="0" y="-46" text-anchor="middle" font-family="Palatino Linotype,serif" font-size="12" font-weight="700" fill="#163459">N</text>
+                <text x="0" y="55" text-anchor="middle" font-family="Palatino Linotype,serif" font-size="11" font-weight="700" fill="#163459">S</text>
+                <text x="51" y="4" text-anchor="middle" font-family="Palatino Linotype,serif" font-size="11" font-weight="700" fill="#163459">E</text>
+                <text x="-52" y="4" text-anchor="middle" font-family="Palatino Linotype,serif" font-size="11" font-weight="700" fill="#163459">O</text>
+              </g>
+              <rect x="46" y="46" width="768" height="225" rx="14" fill="#163459" fill-opacity="0.05" stroke="#163459" stroke-opacity="0.25" stroke-width="1.3"/>
+              <text x="66" y="72" font-family="Palatino Linotype,serif" font-size="12.5" font-weight="700" fill="#163459" letter-spacing="0.7">TRAMO I · SOPORTES Y PARTIDA DOBLE (EST. 1–2)</text>
+              <rect x="46" y="290" width="908" height="250" rx="14" fill="#1d6645" fill-opacity="0.05" stroke="#1d6645" stroke-opacity="0.25" stroke-width="1.3"/>
+              <text x="66" y="316" font-family="Palatino Linotype,serif" font-size="12.5" font-weight="700" fill="#1d6645" letter-spacing="0.7">TRAMO II · LIBROS, KARDEX Y MAYOR (EST. 3–5)</text>
+              <rect x="46" y="558" width="908" height="235" rx="14" fill="#572b73" fill-opacity="0.05" stroke="#572b73" stroke-opacity="0.25" stroke-width="1.3"/>
+              <text x="66" y="584" font-family="Palatino Linotype,serif" font-size="12.5" font-weight="700" fill="#572b73" letter-spacing="0.7">TRAMO III · COMPROBACIÓN Y AJUSTES (EST. 6–7)</text>
+              <rect x="46" y="812" width="908" height="262" rx="14" fill="#a84222" fill-opacity="0.06" stroke="#a84222" stroke-opacity="0.28" stroke-width="1.3"/>
+              <text x="66" y="838" font-family="Palatino Linotype,serif" font-size="12.5" font-weight="700" fill="#a84222" letter-spacing="0.7">TRAMO IV · EE.FF. Y CIERRE (EST. 8–10)</text>
+              <g id="svgPathsLayer"></g>
+              <g id="svgNodesLayer"></g>
+            </svg>
+          </div>
+          <div class="map-footer-note">
+            <strong>Continuidad:</strong> al cerrar el ejercicio en la Estación 10, las cuentas reales pasan al asiento de apertura del siguiente período.
+          </div>
+        </div>
+        <aside class="side-stack">
+          <article id="detailPanel" class="card-map detail-box print-break">
+            <div class="detail-meta-top">
+              <span id="detailPhaseBadge" class="phase-tag">Tramo I</span>
+              <span id="detailStepCounter" class="step-label">Estación 1 de 10</span>
+            </div>
+            <div class="detail-head">
+              <div id="detailNumBadge" class="detail-circle">1</div>
+              <div>
+                <h3 id="detailTitle" class="detail-title">Documentos Fuente</h3>
+                <p id="detailSubtitle" class="detail-sub">Facturas, notas y soportes</p>
+              </div>
+            </div>
+            <div class="panel-block"><h4 class="panel-block-title">Explicación operativa</h4><p id="detailOperation"></p></div>
+            <div class="norm-block"><h4 class="panel-block-title">Marco VEN-NIF / Legal</h4><p id="detailNorm"></p></div>
+            <div class="entry-box"><h4 class="panel-block-title">Ejemplo práctico</h4><pre id="detailEntry" class="entry-pre"></pre></div>
+            <div class="mini-grid">
+              <div class="doc-box"><h4 class="panel-block-title">Documentos clave</h4><ul id="detailDocs" class="bullet-list"></ul></div>
+              <div class="ctrl-box"><h4 class="panel-block-title">Controles</h4><ul id="detailControls" class="bullet-list"></ul></div>
+            </div>
+            <div class="nav-step-buttons no-print">
+              <button type="button" id="prevStageBtn" class="btn-prev">← Anterior</button>
+              <button type="button" id="nextStageBtn" class="btn-next">Siguiente →</button>
+            </div>
+          </article>
+          <section class="card-panel quick-card no-print">
+            <div class="quick-head"><h3>Índice Rápido</h3><span id="quickCountLabel" class="step-label">10 estaciones</span></div>
+            <div id="quickButtonsGrid" class="quick-grid"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VISTA ERP -->
+    <section id="viewERP" class="workspace-section">
+      <div class="card-map fs-box print-break">
+        <div class="fs-header">
+          <div>
+            <h2>Gestión Contable Funcional · Libros Legales, SENIAT e Inventario</h2>
+            <p class="map-sub">Facturas multi-línea, asientos editables, libros SENIAT, Kardex por producto y exportación CSV/PDF.</p>
+          </div>
+          <span id="erpSummaryBadge" class="status-pill">Sincronizado en tiempo real</span>
+        </div>
+        <div class="erp-subtabs no-print" role="tablist">
+          <button type="button" class="btn-subtab active" data-erptab="REGISTER">1. Registrar</button>
+          <button type="button" class="btn-subtab" data-erptab="DIARIO">2. Diario</button>
+          <button type="button" class="btn-subtab" data-erptab="MAYOR">3. Mayor</button>
+          <button type="button" class="btn-subtab" data-erptab="SENIAT">4. SENIAT</button>
+          <button type="button" class="btn-subtab" data-erptab="KARDEX">5. Kardex</button>
+        </div>
+
+        <div id="erpPaneREGISTER" class="erp-pane active">
+          <div class="fs-builder-grid">
+            <div class="journal-panel">
+              <h3>Registrar Factura Comercial (multi-línea)</h3>
+              <p class="map-sub">Cada línea puede ser un producto distinto con su propio costo, cantidad y alícuota IVA.</p>
+              <div class="form-grid-2" style="margin-top:10px">
+                <div class="field-group"><label for="docOpType">Tipo Operación</label>
+                  <select id="docOpType"><option value="COMPRA">Factura de Compra</option><option value="VENTA">Factura de Venta</option></select></div>
+                <div class="field-group"><label for="docDate">Fecha</label><input type="date" id="docDate" value="2026-11-27"/></div>
+                <div class="field-group"><label for="docInvoiceNum">N.º Factura</label><input type="text" id="docInvoiceNum" value="000148"/></div>
+                <div class="field-group"><label for="docControlNum">N.º Control SENIAT</label><input type="text" id="docControlNum" value="00-000148"/></div>
+                <div class="field-group"><label for="docPartyRif">RIF Cliente/Proveedor</label><input type="text" id="docPartyRif" value="J-40123456-7"/></div>
+                <div class="field-group"><label for="docPartyName">Razón Social</label><input type="text" id="docPartyName" value="Distribuidora Los Llanos, C.A."/></div>
+                <div class="field-group"><label for="docPartySpecial">¿Agente Ret. IVA?</label>
+                  <select id="docPartySpecial"><option value="NO">No</option><option value="SI">Sí (Sujeto Pasivo Especial)</option></select></div>
+                <div class="field-group"><label for="docPayMethod">Condición Pago</label>
+                  <select id="docPayMethod"><option value="CONTADO">Contado (Bancos)</option><option value="CREDITO">Crédito (CxC/CxP)</option></select></div>
+              </div>
+              <h4 style="margin:10px 0 4px;font-size:.82rem;color:var(--marino)">Líneas de Detalle</h4>
+              <table class="invoice-lines-table">
+                <thead><tr>
+                  <th style="width:32%">Producto / Concepto</th>
+                  <th style="width:12%">Cant.</th>
+                  <th style="width:16%">Costo Unit.</th>
+                  <th style="width:12%">IVA %</th>
+                  <th style="width:18%">Subtotal</th>
+                  <th style="width:10%"></th>
+                </tr></thead>
+                <tbody id="invoiceLinesBody"></tbody>
+              </table>
+              <button type="button" id="addInvoiceLineBtn" class="btn-add-line">+ Agregar línea</button>
+              <div class="invoice-totals">
+                <div><span>Base Imponible</span><strong id="invBaseTotal">0.00</strong></div>
+                <div><span>IVA</span><strong id="invVatTotal">0.00</strong></div>
+                <div><span>Total Factura</span><strong id="invTotal">0.00</strong></div>
+              </div>
+              <div id="retentionCheckerBox" class="check-alert-box ok" style="margin-top:10px">
+                <div style="font-weight:800;color:var(--marino);margin-bottom:5px">🔍 Verificador de Retenciones</div>
+                <div id="retentionAdviceText" style="margin-bottom:6px;color:#334155"></div>
+                <label><input type="checkbox" id="chkRetIva"/><span>Aplicar Retención IVA (75%)</span></label>
+                <label><input type="checkbox" id="chkRetMun"/><span>Aplicar Retención Municipal</span></label>
+              </div>
+              <div id="docSpeechBubble" class="speech-bubble tone-info">
+                <div class="speech-head"><span>💬</span><span>Asistente Auditor</span></div>
+                <div id="docSpeechBody">Completa los datos para verificar margen, stock en Kardex y obligaciones tributarias.</div>
+              </div>
+              <div style="margin-top:10px">
+                <button type="button" id="registerCommercialDocBtn" class="btn-add-entry" style="width:100%">✓ Registrar Factura y Generar Asiento</button>
+              </div>
+            </div>
+            <div class="journal-panel">
+              <h3>Registrar Asiento Manual</h3>
+              <p class="map-sub">Para gastos, nómina, préstamos, cobros o ajustes especiales.</p>
+              <div class="form-grid-2" style="margin-top:10px">
+                <div class="field-group"><label for="manDate">Fecha</label><input type="date" id="manDate" value="2026-11-27"/></div>
+                <div class="field-group"><label for="manCashFlow">Clasificación Flujo</label>
+                  <select id="manCashFlow"><option value="OPERATING">Operación</option><option value="INVESTING">Inversión</option><option value="FINANCING">Financiación</option></select></div>
+              </div>
+              <div class="field-group" style="margin-bottom:8px"><label for="manDesc">Concepto/Glosa</label>
+                <input type="text" id="manDesc" placeholder="Ej. Pago alquiler mensual"/></div>
+              <div class="form-grid-2">
+                <div class="field-group"><label for="manDebitAcc">Cuenta DEBE</label><select id="manDebitAcc"></select></div>
+                <div class="field-group"><label for="manCreditAcc">Cuenta HABER</label><select id="manCreditAcc"></select></div>
+              </div>
+              <div class="field-group" style="margin-bottom:10px"><label for="manAmount">Monto</label>
+                <input type="number" id="manAmount" min="0.01" step="0.01" placeholder="0.00"/></div>
+              <div id="manualSpeechBubble" class="speech-bubble tone-info">
+                <div class="speech-head"><span>🧠</span><span>Diagnóstico de Partida Doble</span></div>
+                <div id="manualSpeechBody">Selecciona las cuentas para validar su naturaleza contable y efecto patrimonial.</div>
+              </div>
+              <div style="margin-top:10px">
+                <button type="button" id="registerManualEntryBtn" class="btn-print" style="width:100%">+ Contabilizar Asiento</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="erpPaneDIARIO" class="erp-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">Libro Diario General</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="csvDiarioBtn" class="btn-csv">⬇ CSV</button>
+              <button type="button" id="pdfDiarioBtn" class="btn-csv">📄 PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="coa-table"><thead><tr>
+            <th>Asiento / Fecha</th><th>Código</th><th>Cuenta y Glosa</th>
+            <th style="text-align:right">Debe</th><th style="text-align:right">Haber</th>
+            <th style="text-align:center">Acciones</th>
+          </tr></thead><tbody id="generalJournalTableBody"></tbody></table></div>
+        </div>
+
+        <div id="erpPaneMAYOR" class="erp-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">Libro Mayor Analítico</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="csvMayorBtn" class="btn-csv">⬇ CSV</button>
+              <button type="button" id="pdfMayorBtn" class="btn-csv">📄 PDF</button>
+            </div>
+          </div>
+          <div class="coa-controls no-print">
+            <select id="ledgerAccountFilter" class="search-input"></select>
+          </div>
+          <div class="table-wrap"><table class="coa-table"><thead><tr>
+            <th>Fecha / Ref.</th><th>Descripción</th>
+            <th style="text-align:right">Debe</th><th style="text-align:right">Haber</th>
+            <th style="text-align:right">Saldo</th>
+          </tr></thead><tbody id="analyticalLedgerBody"></tbody></table></div>
+        </div>
+
+        <div id="erpPaneSENIAT" class="erp-pane">
+          <div class="kpi-strip" id="seniatKpiStrip"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">Libro de Ventas (Art. 76 Reglamento Ley IVA)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="csvVentasBtn" class="btn-csv">⬇ CSV</button>
+              <button type="button" id="pdfVentasBtn" class="btn-csv">📄 PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:16px"><table class="coa-table"><thead><tr>
+            <th>Fecha</th><th>RIF</th><th>Razón Social</th><th>Factura</th><th>Control</th>
+            <th style="text-align:right">Total c/IVA</th><th style="text-align:right">Base</th>
+            <th style="text-align:right">Débito Fiscal</th><th style="text-align:right">IVA Ret.</th>
+          </tr></thead><tbody id="salesBookBody"></tbody></table></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">Libro de Compras (Art. 75 Reglamento Ley IVA)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="csvComprasBtn" class="btn-csv">⬇ CSV</button>
+              <button type="button" id="pdfComprasBtn" class="btn-csv">📄 PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="coa-table"><thead><tr>
+            <th>Fecha</th><th>RIF</th><th>Razón Social</th><th>Factura</th><th>Control</th>
+            <th style="text-align:right">Total c/IVA</th><th style="text-align:right">Base</th>
+            <th style="text-align:right">Crédito Fiscal</th><th style="text-align:right">Ret. IVA/Mun.</th>
+          </tr></thead><tbody id="purchasesBookBody"></tbody></table></div>
+        </div>
+
+        <div id="erpPaneKARDEX" class="erp-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">Kardex de Inventario (NIC 2)</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="csvKardexBtn" class="btn-csv">⬇ CSV</button>
+              <button type="button" id="pdfKardexBtn" class="btn-csv">📄 PDF</button>
+            </div>
+          </div>
+          <div class="kpi-strip" id="kardexKpiStrip"></div>
+          <div class="table-wrap"><table class="coa-table"><thead><tr>
+            <th>Fecha / Doc.</th><th>Producto</th><th>Detalle</th>
+            <th style="text-align:right">Entrada</th><th style="text-align:right">Salida</th>
+            <th style="text-align:right">Saldo Und.</th><th style="text-align:right">Costo Prom.</th>
+            <th style="text-align:right">Saldo Valorado</th>
+          </tr></thead><tbody id="kardexTableBody"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA EE.FF. -->
+    <section id="viewFS" class="workspace-section">
+      <div class="card-map fs-box print-break">
+        <div class="fs-header">
+          <div>
+            <h2>Estados Financieros Comerciales (NIIF 18 / VEN-NIF)</h2>
+            <p class="map-sub">Los 4 estados básicos generados desde los asientos en tiempo real.</p>
+          </div>
+          <span id="fsBalanceIndicator" class="status-pill">Ecuación Patrimonial</span>
+        </div>
+        <div class="fs-toolbar no-print">
+          <div class="fs-mode-group">
+            <button type="button" class="btn-fs-mode active" data-fsmode="NIIF18">✨ NIIF 18</button>
+            <button type="button" class="btn-fs-mode" data-fsmode="NIC1">📜 NIC 1</button>
+          </div>
+          <div class="fs-mode-group">
+            <button type="button" id="csvFSBtn" class="btn-csv">⬇ CSV</button>
+            <button type="button" id="pdfFSBtn" class="btn-csv">📄 PDF</button>
+            <button type="button" id="printFSBtn" class="btn-print" style="background:var(--marino);color:#fff">🖨 Imprimir</button>
+          </div>
+        </div>
+        <div class="statements-grid">
+          <article class="fs-sheet">
+            <div class="fs-sheet-head"><h3 class="fs-sheet-title" id="incomeStatementTitle">1. Estado de Resultados</h3><span class="fs-niif-pill" id="incomeStatementBadge">NIIF 18</span></div>
+            <div class="table-wrap"><table class="fs-table"><tbody id="incomeStatementBody"></tbody></table></div>
+            <div class="niif18-diff-card" id="niif18ExplanationBox"></div>
+          </article>
+          <article class="fs-sheet">
+            <div class="fs-sheet-head"><h3 class="fs-sheet-title">2. Estado de Situación Financiera</h3><span class="fs-niif-pill">NIIF 18</span></div>
+            <div class="table-wrap"><table class="fs-table"><tbody id="balanceSheetBody"></tbody></table></div>
+          </article>
+          <article class="fs-sheet">
+            <div class="fs-sheet-head"><h3 class="fs-sheet-title">3. Estado de Cambios en el Patrimonio</h3><span class="fs-niif-pill">NIIF 18</span></div>
+            <div class="table-wrap"><table class="fs-table"><tbody id="equityStatementBody"></tbody></table></div>
+          </article>
+          <article class="fs-sheet">
+            <div class="fs-sheet-head"><h3 class="fs-sheet-title">4. Estado de Flujos de Efectivo</h3><span class="fs-niif-pill">NIC 7</span></div>
+            <div class="table-wrap"><table class="fs-table"><tbody id="cashFlowBody"></tbody></table></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA INFLACIÓN -->
+    <section id="viewINFL" class="workspace-section">
+      <div class="card-map fs-box print-break">
+        <div class="fs-header">
+          <div>
+            <h2>Ajuste por Inflación Financiero (BA VEN-NIF 2 · NIC 29)</h2>
+            <p class="map-sub">Calculadora automática del REME y reexpresión de partidas no monetarias.</p>
+          </div>
+          <span class="status-pill">BA VEN-NIF 2</span>
+        </div>
+        <div class="fs-builder-grid">
+          <div class="journal-panel">
+            <h3>Parámetros INPC</h3>
+            <div class="form-grid-2" style="margin-top:10px">
+              <div class="field-group"><label for="inpcStartInput">INPC Origen</label><input type="number" id="inpcStartInput" step="0.01" value="100.00"/></div>
+              <div class="field-group"><label for="inpcEndInput">INPC Cierre</label><input type="number" id="inpcEndInput" step="0.01" value="128.00"/></div>
+            </div>
+            <div class="kpi-strip" id="inflationKpiStrip"></div>
+            <div class="niif18-diff-card">
+              <strong>BA VEN-NIF 2 (FCCPV):</strong>
+              <ul class="bullet-list" style="margin-top:5px">
+                <li><strong>Monetarias:</strong> no se reexpresan; generan <em>REME</em>.</li>
+                <li><strong>No Monetarias:</strong> se multiplican por <code>(INPC Cierre / INPC Origen)</code>.</li>
+                <li><strong>Fiscal vs. Financiero:</strong> el Art. 171 Ley ISLR excluye a los Sujetos Pasivos Especiales del ajuste fiscal, pero el financiero BA VEN-NIF 2 sigue siendo obligatorio.</li>
+              </ul>
+            </div>
+            <div style="margin-top:10px">
+              <button type="button" id="postInflationEntryBtn" class="btn-add-entry" style="width:100%">📈 Contabilizar Asiento de Ajuste</button>
+            </div>
+          </div>
+          <div class="statements-grid">
+            <article class="fs-sheet">
+              <div class="fs-sheet-head"><h3 class="fs-sheet-title">Cédula de Reexpresión y REME</h3><span class="fs-niif-pill">Cálculo</span></div>
+              <div class="table-wrap"><table class="coa-table"><thead><tr>
+                <th>Partida No Monetaria</th><th style="text-align:right">Valor Histórico</th>
+                <th style="text-align:right">Factor INPC</th><th style="text-align:right">Valor Reexpresado</th>
+                <th style="text-align:right">Ajuste (REME)</th>
+              </tr></thead><tbody id="inflationTableBody"></tbody></table></div>
+            </article>
+            <article class="fs-sheet">
+              <div class="fs-sheet-head"><h3 class="fs-sheet-title">Vista Previa del Asiento</h3><span class="fs-niif-pill">BA VEN-NIF 2</span></div>
+              <pre id="inflationEntryPreview" class="entry-pre"></pre>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA COMPENDIO LEGAL -->
+    <section id="viewLAWS" class="workspace-section">
+      <div class="card-map coa-card print-break">
+        <div class="coa-header">
+          <div>
+            <h2>Compendio Legal, Fiscal, Mercantil y Técnico — Venezuela</h2>
+            <p class="map-sub">Referencia estructurada de artículos del Código de Comercio, VEN-NIF, leyes tributarias y normas laborales.</p>
+          </div>
+          <span id="lawMatchCount" class="status-pill">Mostrando normas</span>
+        </div>
+        <div class="coa-controls no-print">
+          <input type="search" id="lawSearchInput" class="search-input" placeholder="Buscar por artículo, ley o concepto..."/>
+          <div class="rubro-pills" role="group">
+            <button type="button" class="law-cat-btn active" data-lawcat="ALL">Todas</button>
+            <button type="button" class="law-cat-btn" data-lawcat="MERCANTIL">Código de Comercio</button>
+            <button type="button" class="law-cat-btn" data-lawcat="VENNIF">VEN-NIF / NIIF</button>
+            <button type="button" class="law-cat-btn" data-lawcat="FISCAL">SENIAT</button>
+            <button type="button" class="law-cat-btn" data-lawcat="LABORAL_MUN">Laboral y Municipal</button>
+          </div>
+        </div>
+        <div id="lawCardsGrid" class="law-grid"></div>
+      </div>
+    </section>
+
+    <!-- VISTA COA -->
+    <section id="viewCOA" class="workspace-section">
+      <div class="card-map coa-card print-break">
+        <div class="coa-header">
+          <div>
+            <h2>Plan de Cuentas por Empresa</h2>
+            <p class="map-sub">Catálogo editable. Puedes crear, modificar y eliminar cuentas sin movimientos.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="newAccountBtn" style="background:var(--verde);color:#fff">+ Nueva Cuenta</button>
+            <span id="coaMatchCount" class="status-pill">Mostrando cuentas</span>
+          </div>
+        </div>
+        <div class="coa-controls no-print">
+          <input type="search" id="coaSearchInput" class="search-input" placeholder="Buscar por código, cuenta o uso..."/>
+          <div class="rubro-pills" role="group">
+            <button type="button" class="rubro-btn active" data-rubro="ALL">Todos</button>
+            <button type="button" class="rubro-btn" data-rubro="Activo">1. Activo</button>
+            <button type="button" class="rubro-btn" data-rubro="Pasivo">2. Pasivo</button>
+            <button type="button" class="rubro-btn" data-rubro="Patrimonio">3. Patrimonio</button>
+            <button type="button" class="rubro-btn" data-rubro="Ingresos">4. Ingresos</button>
+            <button type="button" class="rubro-btn" data-rubro="Costos">5.1 Costos</button>
+            <button type="button" class="rubro-btn" data-rubro="Gastos">5.2/5.3/5.4 Gastos</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="coa-table"><thead><tr>
+          <th>Código</th><th>Nombre</th><th>Rubro</th><th>Naturaleza</th><th>Uso típico</th>
+          <th style="text-align:center">Acciones</th>
+        </tr></thead><tbody id="coaTableBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- VISTA CHECKLIST -->
+    <section id="viewCHECK" class="workspace-section">
+      <div class="card-map check-card-box print-break">
+        <div class="check-top-bar">
+          <div>
+            <h2>Checklist Operativo por Empresa</h2>
+            <p class="map-sub">Cada empresa mantiene su propio estado de verificación de las 10 estaciones.</p>
+          </div>
+          <span id="checkCounterBadge" class="progress-badge">0 de 10 verificadas</span>
+        </div>
+        <div id="checklistGrid" class="check-grid"></div>
+      </div>
+    </section>
+
+    <!-- VISTA NOTAS -->
+    <section id="viewNOTES" class="workspace-section">
+      <div class="card-map fs-box print-break">
+        <div class="fs-header">
+          <div>
+            <h2>Notas Revelatorias a los EE.FF. (NIIF 18)</h2>
+            <p class="map-sub">Plantillas editables por empresa. Se incluyen al imprimir los EE.FF.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="printNotesBtn" class="btn-print" style="background:var(--marino);color:#fff">🖨 Imprimir</button>
+            <button type="button" id="resetNotesBtn" class="btn-reset-entries">↺ Plantillas</button>
+          </div>
+        </div>
+        <div id="notesContainer"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     MODALES
+     ============================================================ -->
+<div id="newCompanyModal" class="modal-backdrop no-print">
+  <div class="modal-card">
+    <h3>🏢 Nueva Empresa Comercial</h3>
+    <div class="form-grid-2">
+      <div class="field-group"><label for="newCompName">Razón Social</label><input type="text" id="newCompName" placeholder="Inversiones Cojedes, C.A."/></div>
+      <div class="field-group"><label for="newCompRif">RIF</label><input type="text" id="newCompRif" placeholder="J-50192837-4"/></div>
+      <div class="field-group"><label for="newCompVatType">Condición Fiscal</label>
+        <select id="newCompVatType"><option value="ORDINARIO">Ordinario IVA</option><option value="ESPECIAL">Sujeto Pasivo Especial (Agente Ret. 75%)</option></select></div>
+      <div class="field-group"><label for="newCompMunRate">Ret. Municipal (%)</label><input type="number" id="newCompMunRate" min="0" max="10" step="0.1" value="1.5"/></div>
+      <div class="field-group"><label for="newCompCurrency">Moneda</label>
+        <select id="newCompCurrency"><option value="BS" selected>Bolívares (Bs.)</option><option value="USD">USD (referencial)</option></select></div>
+      <div class="field-group"><label for="newCompRate">Tasa BCV (Bs/USD)</label><input type="number" id="newCompRate" min="0.01" step="0.01" value="36.50"/></div>
+      <div class="field-group"><label for="newCompCap">Capital Social</label><input type="number" id="newCompCap" min="100" step="100" value="30000"/></div>
+      <div class="field-group"><label for="newCompInitUnits">Inventario Inicial (Und. × 30)</label><input type="number" id="newCompInitUnits" min="0" step="10" value="200"/></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="cancelNewCompanyBtn" class="btn-prev">Cancelar</button>
+      <button type="button" id="saveNewCompanyBtn" class="btn-add-entry">Crear Empresa</button>
+    </div>
+  </div>
+</div>
+
+<div id="editEntryModal" class="modal-backdrop no-print">
+  <div class="modal-card modal-wide">
+    <h3>✏️ Editar Asiento Contable</h3>
+    <div class="form-grid-2">
+      <div class="field-group"><label for="editEntryDate">Fecha</label><input type="date" id="editEntryDate"/></div>
+      <div class="field-group"><label for="editEntryDesc">Glosa</label><input type="text" id="editEntryDesc"/></div>
+    </div>
+    <h4 style="margin:8px 0 5px;font-size:.82rem;color:var(--marino)">Líneas del Asiento</h4>
+    <table class="invoice-lines-table">
+      <thead><tr><th style="width:50%">Cuenta</th><th style="width:25%">Debe</th><th style="width:25%">Haber</th></tr></thead>
+      <tbody id="editEntryLinesBody"></tbody>
+    </table>
+    <button type="button" id="addEditLineBtn" class="btn-add-line">+ Agregar línea</button>
+    <div style="margin-top:8px;padding:7px 9px;background:#f8fafc;border-radius:6px;font-size:.78rem">
+      Totales → Debe: <strong id="editTotalDebit">0.00</strong> · Haber: <strong id="editTotalCredit">0.00</strong>
+      <span id="editBalanceStatus" style="margin-left:8px"></span>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="cancelEditEntryBtn" class="btn-prev">Cancelar</button>
+      <button type="button" id="saveEditEntryBtn" class="btn-add-entry">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="accountModal" class="modal-backdrop no-print">
+  <div class="modal-card">
+    <h3 id="accountModalTitle">📒 Nueva Cuenta</h3>
+    <div class="form-grid-2">
+      <div class="field-group"><label for="accCode">Código</label><input type="text" id="accCode" placeholder="1.1.04.02"/></div>
+      <div class="field-group"><label for="accName">Nombre</label><input type="text" id="accName"/></div>
+      <div class="field-group"><label for="accRubro">Rubro</label>
+        <select id="accRubro"><option value="Activo">Activo</option><option value="Pasivo">Pasivo</option>
+          <option value="Patrimonio">Patrimonio</option><option value="Ingresos">Ingresos</option>
+          <option value="Costos">Costos</option><option value="Gastos">Gastos</option></select></div>
+      <div class="field-group"><label for="accNature">Naturaleza</label>
+        <select id="accNature"><option value="Deudora">Deudora</option><option value="Acreedora">Acreedora</option></select></div>
+    </div>
+    <div class="field-group" style="margin-bottom:12px"><label for="accUsage">Uso típico</label>
+      <input type="text" id="accUsage"/></div>
+    <div class="modal-actions">
+      <button type="button" id="cancelAccountBtn" class="btn-prev">Cancelar</button>
+      <button type="button" id="saveAccountBtn" class="btn-add-entry">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="corporatePdfModal" class="modal-backdrop" role="dialog">
+  <div class="modal-card modal-wide">
+    <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #cbd5e1">
+      <div>
+        <h3 style="margin:0;font-family:var(--f-tit);color:var(--marino)">📄 Dossier Corporativo PDF</h3>
+        <p class="map-sub">Selecciona destinatario y guarda como PDF o imprime.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <select id="dossierTargetSelect" class="company-select">
+          <option value="BANCO">Banco / Crédito</option>
+          <option value="SENIAT">SENIAT / Fiscalización</option>
+          <option value="REGISTRO">Registro / Asamblea</option>
+        </select>
+        <button type="button" id="triggerDossierPrintBtn" style="background:var(--morado);color:#fff">🖨 Guardar PDF</button>
+        <button type="button" id="closeCorpPdfBtn" class="btn-prev">Cerrar</button>
+      </div>
+    </div>
+    <div id="dossierPrintableArea" class="dossier-paper"></div>
+  </div>
+</div>
+
+<div id="toastBar" class="toast-banner no-print" role="status" aria-live="polite">
+  <span id="toastMessage"></span>
+  <button type="button" id="toastCloseBtn" class="toast-close">✕</button>
+</div>
+
+<div id="printArea"></div>
+<footer class="no-print">
+  <p><strong>Suite Contable Comercial Venezuela v6</strong> · VEN-NIF · NIIF 18 · SENIAT · Material didáctico y funcional</p>
+</footer>
+
+<script>
+/* ============================================================
+   FASE 1 · DATOS Y PERSISTENCIA
+   ============================================================ */
+const STORAGE_KEY = "ven_nif_suite_v6";
+
+const COA_TEMPLATE = [
+  { code:"1.1.01.01", name:"Caja General / Efectivo", rubro:"Activo", nature:"Deudora", usage:"Efectivo en caja y fondos fijos." },
+  { code:"1.1.01.02", name:"Bancos Nacionales y ME", rubro:"Activo", nature:"Deudora", usage:"Cuentas corrientes; base de conciliaciones." },
+  { code:"1.1.03.01", name:"Cuentas por Cobrar Comerciales", rubro:"Activo", nature:"Deudora", usage:"Facturas a crédito; auxiliar de clientes." },
+  { code:"1.1.03.09", name:"Estimación para Cuentas Incobrables", rubro:"Activo", nature:"Acreedora", usage:"Deterioro de cartera VEN-NIF." },
+  { code:"1.1.04.01", name:"Inventario de Mercancías", rubro:"Activo", nature:"Deudora", usage:"Controlado por Kardex (NIC 2)." },
+  { code:"1.1.04.09", name:"Estimación por Deterioro / VNR Inventario", rubro:"Activo", nature:"Acreedora", usage:"Ajuste cuando VNR < costo." },
+  { code:"1.1.05.01", name:"IVA Crédito Fiscal", rubro:"Activo", nature:"Deudora", usage:"IVA soportado en compras." },
+  { code:"1.1.05.02", name:"Retenciones IVA / ISLR por Compensar", rubro:"Activo", nature:"Deudora", usage:"Retenciones o anticipos fiscales." },
+  { code:"1.1.06.01", name:"Propiedades, Planta y Equipo", rubro:"Activo", nature:"Deudora", usage:"Activos tangibles de uso comercial." },
+  { code:"1.1.06.02", name:"Depreciación Acumulada PPE", rubro:"Activo", nature:"Acreedora", usage:"Depreciación acumulada." },
+  { code:"2.1.01.01", name:"Cuentas por Pagar Comerciales", rubro:"Pasivo", nature:"Acreedora", usage:"Compras a crédito." },
+  { code:"2.1.02.01", name:"Sueldos y Beneficios por Pagar", rubro:"Pasivo", nature:"Acreedora", usage:"Remuneraciones devengadas." },
+  { code:"2.1.03.01", name:"IVA Débito Fiscal", rubro:"Pasivo", nature:"Acreedora", usage:"IVA generado en ventas." },
+  { code:"2.1.03.02", name:"IVA por Pagar / Excedente", rubro:"Pasivo", nature:"Acreedora", usage:"Posición mensual de IVA." },
+  { code:"2.1.04.01", name:"Retenciones IVA/Municipales por Pagar", rubro:"Pasivo", nature:"Acreedora", usage:"Retenciones practicadas a terceros." },
+  { code:"3.1.01.01", name:"Capital Social", rubro:"Patrimonio", nature:"Acreedora", usage:"Aportes de accionistas." },
+  { code:"3.1.02.01", name:"Reserva Legal", rubro:"Patrimonio", nature:"Acreedora", usage:"5% utilidades hasta 10% capital (Art. 262)." },
+  { code:"3.1.03.01", name:"Resultado del Ejercicio", rubro:"Patrimonio", nature:"Acreedora", usage:"Utilidad o pérdida del período." },
+  { code:"4.1.01.01", name:"Ventas de Mercancías", rubro:"Ingresos", nature:"Acreedora", usage:"Ingresos ordinarios (Operación)." },
+  { code:"4.1.01.02", name:"Devoluciones y Descuentos en Ventas", rubro:"Ingresos", nature:"Deudora", usage:"Compensatoria de ingresos." },
+  { code:"4.2.01.01", name:"Ingresos por Rendimientos e Inversiones", rubro:"Ingresos", nature:"Acreedora", usage:"Intereses ganados (Inversión)." },
+  { code:"4.3.01.01", name:"REME — Ganancia por Inflación", rubro:"Ingresos", nature:"Acreedora", usage:"Ganancia monetaria BA VEN-NIF 2." },
+  { code:"5.1.01.01", name:"Costo de Ventas de Mercancías", rubro:"Costos", nature:"Deudora", usage:"Costo mercancía vendida (NIC 2)." },
+  { code:"5.2.01.01", name:"Sueldos y Beneficios", rubro:"Gastos", nature:"Deudora", usage:"Nómina (Operación)." },
+  { code:"5.2.01.02", name:"Alquileres y Servicios", rubro:"Gastos", nature:"Deudora", usage:"Arrendamiento (Operación)." },
+  { code:"5.2.01.03", name:"Comisiones y Fletes", rubro:"Gastos", nature:"Deudora", usage:"Gastos de venta." },
+  { code:"5.2.01.05", name:"Gastos de Depreciación", rubro:"Gastos", nature:"Deudora", usage:"Cargo por depreciación." },
+  { code:"5.3.01.01", name:"Gastos Financieros", rubro:"Gastos", nature:"Deudora", usage:"Intereses (Financiación)." },
+  { code:"5.4.01.01", name:"Gasto de ISLR", rubro:"Gastos", nature:"Deudora", usage:"Impuesto a las ganancias." },
+  { code:"5.5.01.01", name:"REME — Pérdida por Inflación", rubro:"Gastos", nature:"Deudora", usage:"Contrapartida ajuste BA VEN-NIF 2." },
+];
+
+const NIIF18_NOTE_TEMPLATES = [
+  { id:"n1", title:"Nota 1 · Entidad y Actividad", body:"[Razón Social], RIF [RIF], Venezuela. Actividad: compra y venta de mercancías. EE.FF. bajo VEN-NIF y normativa SENIAT." },
+  { id:"n2", title:"Nota 2 · Bases y Políticas Contables", body:"Costo histórico reexpresado (BA VEN-NIF 2 / NIC 29). Moneda: [moneda]. Políticas: NIIF 15, NIC 2, NIC 16." },
+  { id:"n3", title:"Nota 3 · Desagregación de Ingresos (NIIF 18)", body:"Operación: [ventas]. Inversión: [rendimientos]. Total: [total]." },
+  { id:"n4", title:"Nota 4 · MPM (Medidas de Rendimiento)", body:"Resultado Operativo como MPM. Conciliación: Op [op] + Inv [inv] − Fin [fin] − ISLR [islr] = Neta [neta]." },
+  { id:"n5", title:"Nota 5 · Inventarios (NIC 2)", body:"Menor entre costo (promedio ponderado) y VNR. Saldo: [inventario]." },
+  { id:"n6", title:"Nota 6 · IVA", body:"[ordinario / especial]. Crédito: [ivaCred]. Débito: [ivaDeb]. Declaración SENIAT mensual." },
+  { id:"n7", title:"Nota 7 · Ajuste por Inflación (BA VEN-NIF 2)", body:"Reexpresión por factor INPC. REME: [reme]." },
+  { id:"n8", title:"Nota 8 · Hechos Posteriores", body:"Sin hechos significativos. Aprobados el [fecha]." },
+];
+
+const PHASES = {
+  DOCS:{label:"Tramo I · Soportes",color:"#163459",bg:"rgba(22,52,89,.1)"},
+  BOOKS:{label:"Tramo II · Libros",color:"#1d6645",bg:"rgba(29,102,69,.1)"},
+  ADJUST:{label:"Tramo III · Ajustes",color:"#572b73",bg:"rgba(87,43,115,.1)"},
+  CLOSE:{label:"Tramo IV · Cierre",color:"#a84222",bg:"rgba(168,66,34,.1)"},
+  STATEMENTS:{label:"Tramo IV · EE.FF.",color:"#a84222",bg:"rgba(168,66,34,.1)"},
+};
+function getPhaseMeta(p){ return PHASES[p] || PHASES.DOCS; }
+
+const STATIONS = [
+  {id:1,phase:"DOCS",title:"Documentos Fuente y Facturación",mapLabel:"1. Facturas",subtitle:"Facturas, notas, retenciones",x:190,y:165,
+    operation:"Operaciones de compra/venta con soporte documental íntegro antes de contabilizar.",
+    norm:"Providencia SNAT/2011/00071, SNAT/2024/000102, SNAT/2015/0049, Decreto 1.808 (ISLR), Ley IGTF 3%.",
+    entry:"[Venta #000125]\nBase: $10,000 · IVA 16%: $1,600 · Total: $11,600",
+    documents:["Facturas con N.º Control","Notas de crédito/débito","Comprobantes de retención","Órdenes de compra"],
+    controls:["Validar RIF y numeración","Nota de recepción antes de contabilizar","Conservar 10 años (Art. 44 C.Com.)"]},
+  {id:2,phase:"DOCS",title:"Análisis Contable y Partida Doble",mapLabel:"2. Partida Doble",subtitle:"Clasificación bajo plan de cuentas",x:610,y:165,
+    operation:"Análisis de cada documento para determinar cuentas que intervienen.",
+    norm:"Partida doble (Art. 34 C.Com.) y VEN-NIF (NIIF 15, NIC 2).",
+    entry:"[Compra]\nInventario DEBE $8,000\nIVA Crédito DEBE $1,280\nCxP HABER $9,280",
+    documents:["Plan de cuentas","Matriz de impuestos","Política contable"],
+    controls:["Débitos = Créditos","Separar base/impuestos","Uniformidad"]},
+  {id:3,phase:"BOOKS",title:"Libro Diario y Libros Fiscales",mapLabel:"3. Diario",subtitle:"Registro cronológico y fiscal",x:175,y:430,
+    operation:"Asiento en Diario y Libros de Compra/Venta para control IVA.",
+    norm:"Arts. 32-36 C.Com. y Arts. 75-76 Reglamento Ley IVA.",
+    entry:"[Venta contado]\nBancos DEBE $5,800\nVentas HABER $5,000\nIVA Débito HABER $800",
+    documents:["Libro Diario sellado","Libros Compra/Venta","Auxiliares"],
+    controls:["Cuadrar mensualmente","No enmendaduras","Notas en período fiscal"]},
+  {id:4,phase:"BOOKS",title:"Kardex y Libro de Inventarios (NIC 2)",mapLabel:"4. Kardex",subtitle:"Control por producto",x:500,y:430,
+    operation:"Kardex por producto: entradas, salidas y existencias. Conteo físico al cierre.",
+    norm:"Art. 35 C.Com. y NIC 2 (menor entre costo y VNR). Métodos: PEPS o Promedio.",
+    entry:"[Promedio]\nSaldo: 100 und × $30 = $3,000\nCompra: 100 und × $32 = $3,200\nProm = $31/und",
+    documents:["Kardex por producto","Actas de conteo","Libro de Inventarios"],
+    controls:["Conteos físicos","Evaluar VNR","Evitar saldos negativos"]},
+  {id:5,phase:"BOOKS",title:"Mayorización y Libro Mayor",mapLabel:"5. Mayor",subtitle:"Agrupación por cuenta",x:825,y:430,
+    operation:"Traslado de débitos y créditos a cuentas individuales.",
+    norm:"Art. 32 C.Com. (Libro Mayor obligatorio).",
+    entry:"[Mayor CxC]\nSaldo inicial $4,200\n(+) Ventas $18,500\n(-) Cobros $14,100\nSaldo: $8,600",
+    documents:["Libro Mayor","Relación saldos","Conciliaciones"],
+    controls:["Conciliar bancos","Suma auxiliares = control","Investigar partidas antiguas"]},
+  {id:6,phase:"ADJUST",title:"Balance de Comprobación Preliminar",mapLabel:"6. Balance",subtitle:"Comprobación aritmética",x:270,y:685,
+    operation:"Balance con sumas Debe/Haber y saldos para verificar cuadre.",
+    norm:"Control interno previo al cierre VEN-NIF y tributario.",
+    entry:"Total DEBE = $195,400\nTotal HABER = $195,400\nDiferencia = $0.00",
+    documents:["Balance Comprobación","Papel de trabajo"],
+    controls:["No confundir cuadre con errores","Depurar transitorias"]},
+  {id:7,phase:"ADJUST",title:"Asientos de Ajuste y VEN-NIF",mapLabel:"7. Ajustes",subtitle:"Devengo, depreciación, deterioro",x:730,y:685,
+    operation:"Ajustes: depreciación, devengados, deterioro, provisiones, ISLR, BA VEN-NIF 2.",
+    norm:"NIC 16, NIC 37, NIC 12, LOTTT Art. 142, BA VEN-NIF 2.",
+    entry:"[Depreciación]\nGasto Dep. DEBE $450\nDep. Acum. HABER $450",
+    documents:["Cédula activos","Cédula INPC","Conciliación fiscal"],
+    controls:["Documentar supuestos","Separar ajuste fiscal/financiero"]},
+  {id:8,phase:"STATEMENTS",title:"Estados Financieros (NIIF 18)",mapLabel:"8. EE.FF.",subtitle:"4 estados + notas",x:245,y:955,
+    operation:"4 estados con estructura NIIF 18 y categorías obligatorias.",
+    norm:"NIIF 18 (BA VEN-NIF 8), NIC 7, Art. 304 C.Com.",
+    entry:"[ER NIIF 18]\nVentas $50,000 - Costo $31,000 - Gastos $11,500 = $7,500 Op\nInversión +$600 = $8,100\nFinanciación -$450\nISLR -$1,912.50\nNeto: $5,737.50",
+    documents:["ER NIIF 18","ESF","ECP","EFE","Notas","Informe CPC"],
+    controls:["Separar Inv/Fin","Activos = P+P","Conciliar efectivo"]},
+  {id:9,phase:"CLOSE",title:"Asientos de Cierre",mapLabel:"9. Cierre",subtitle:"Cancelación de nominales",x:525,y:955,
+    operation:"Se saldan cuentas nominales y se calcula Reserva Legal (5% hasta 10% capital).",
+    norm:"Art. 262 C.Com. y Ley ISLR (declaración 3 meses).",
+    entry:"[Cierre]\nVentas DEBE $50,000\nCosto HABER $31,000\nGastos HABER $11,500\nResultado HABER $7,500\nReserva Legal HABER $375",
+    documents:["Asientos cierre","Balance Post-Cierre","Acta Asamblea"],
+    controls:["Nominales en cero","Calcular Reserva Legal"]},
+  {id:10,phase:"CLOSE",title:"Asiento de Apertura",mapLabel:"10. Apertura",subtitle:"Traspaso al nuevo ciclo",x:805,y:955,
+    operation:"Asiento de apertura con saldos finales de cuentas reales.",
+    norm:"Negocio en marcha (VEN-NIF) y continuidad Arts. 34-35 C.Com.",
+    entry:"[Apertura]\nBancos DEBE $15,200\nCxC DEBE $8,000\nInventario DEBE $12,500\nCxP HABER $9,200\nCapital HABER $19,000\nResultado HABER $7,500",
+    documents:["Asiento apertura","Kardex inicial","Calendario fiscal"],
+    controls:["Apertura = cierre","Verificar folios"]},
+];
+
+const LEGAL_COMPENDIUM = [
+  {category:"MERCANTIL",badge:"Código de Comercio",ref:"Arts. 32-36",title:"Libros Obligatorios y Formalidades",
+    concept:"Diario, Mayor e Inventarios. Foliados y sellados (Art. 33). Prohibido blancos, raspaduras o tachaduras (Art. 36).",
+    where:"Código de Comercio de Venezuela, Sección II."},
+  {category:"MERCANTIL",badge:"Código de Comercio",ref:"Arts. 44, 262, 274, 304",title:"Conservación, Reserva Legal y Asamblea",
+    concept:"Conservar 10 años (Art. 44). Reserva Legal 5% hasta 10% capital (Art. 262). Informe a comisarios 1 mes antes de Asamblea (Art. 304).",
+    where:"Código de Comercio, Título I y II."},
+  {category:"VENNIF",badge:"BA VEN-NIF 8 / NIIF 18",ref:"NIIF 18 (2027)",title:"Estructura de Estados Financieros",
+    concept:"5 categorías obligatorias: Operación, Inversión, Financiación, Impuestos, Operaciones Discontinuadas. Subtotales Resultado Operativo y Resultado antes de Financiación e ISLR.",
+    where:"BA VEN-NIF N.º 8 (FCCPV)."},
+  {category:"VENNIF",badge:"BA VEN-NIF 2 / NIC 29",ref:"Ajuste por Inflación",title:"Reexpresión Financiera",
+    concept:"Monetarias generan REME. No monetarias se reexpresan por factor INPC. Obligatorio en EE.FF. bajo NIIF.",
+    where:"BA VEN-NIF N.º 2 (FCCPV)."},
+  {category:"FISCAL",badge:"Ley IVA + Reglamento",ref:"Arts. 33, 75-76",title:"IVA y Libros Fiscales",
+    concept:"Crédito fiscal en compras. Libros de Compra y Venta mensuales. Declaración dentro de los 5 días hábiles.",
+    where:"Ley de IVA y Reglamento General."},
+  {category:"FISCAL",badge:"Ley ISLR",ref:"Arts. 90, 171",title:"ISLR y Ajuste Fiscal",
+    concept:"Art. 171: sujetos pasivos especiales excluidos del ajuste fiscal por inflación. Conciliación fiscal (Art. 90).",
+    where:"Ley de ISLR y Reglamento."},
+  {category:"FISCAL",badge:"Ley IGTF",ref:"Alícuota 3%",title:"Impuesto a las Grandes Transacciones Financieras",
+    concept:"3% sobre pagos en divisas a sujetos no exentos. Agente de percepción según normativa SENIAT.",
+    where:"Decreto con Rango de Ley IGTF."},
+  {category:"LABORAL_MUN",badge:"LOTTT",ref:"Art. 142",title:"Prestaciones Sociales",
+    concept:"Garantía de prestaciones depositada trimestralmente. Provisiones mensuales por antigüedad.",
+    where:"Ley Orgánica del Trabajo (LOTTT)."},
+  {category:"LABORAL_MUN",badge:"Ordenanza Municipal",ref:"Ret. 1-3%",title:"Impuesto Municipal",
+    concept:"Retención sobre base imponible pagada a proveedores. Alícuota según ordenanza de cada alcaldía (1-3%).",
+    where:"Ordenanza de cada Municipio."},
+];
+
+function uid(prefix){ return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7); }
+function round2(n){ return Math.round((Number(n)||0)*100)/100; }
+function fmt(n){ return round2(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtInt(n){ return (Number(n)||0).toLocaleString("en-US"); }
+function parseNum(v){ const n = Number(String(v??"").replace(/[^0-9.-]/g,"")); return Number.isFinite(n)?n:0; }
+function currencySymbol(company){ return company.currency === "BS" ? "Bs." : "$"; }
+
+function nextEntryNumber(company, year){
+  const prefix = `AS-${year}-`;
+  let max = 0;
+  company.journalEntries.forEach(e => {
+    if(e.number && e.number.startsWith(prefix)){
+      const n = parseInt(e.number.slice(prefix.length), 10);
+      if(!isNaN(n) && n > max) max = n;
+    }
+  });
+  return prefix + String(max + 1).padStart(4, "0");
+}
+
+function createCompanyDataset(id, name, rif, vatType, munRate, capital, initUnits, currency, bcvRate){
+  const unitCost = 30;
+  const invVal = initUnits * unitCost;
+  const bankVal = Math.max(5000, capital - invVal);
+  const year = 2026;
+  return {
+    id, name, rif, vatType, munRate: Number(munRate)||1.5,
+    currency: currency || "BS",
+    bcvRate: Number(bcvRate) || 36.50,
+    inpcStart: 100, inpcEnd: 128,
+    coa: COA_TEMPLATE.map(c => ({...c})),
+    journalEntries: [{
+      id: uid("J"), number: `AS-${year}-0001`, date:"2026-11-01",
+      desc:`Apertura · ${name}`, source:"APERTURA", cashFlowType:"INITIAL",
+      ref:{}, meta:{},
+      lines:[
+        {code:"1.1.01.02",name:"Bancos",debit:bankVal,credit:0},
+        {code:"1.1.04.01",name:"Inventario",debit:invVal,credit:0},
+        {code:"3.1.01.01",name:"Capital Social",debit:0,credit:bankVal+invVal},
+      ],
+    }],
+    kardex: initUnits > 0 ? {
+      "PRODUCTO-GENERICO": {
+        code:"PRODUCTO-GENERICO", name:"Mercancía genérica", unitCost,
+        moves:[{date:"2026-11-01",doc:"Apertura",detail:"Inventario inicial",
+          inQty:initUnits,outQty:0,balQty:initUnits,avgCost:unitCost,balVal:invVal}]
+      }
+    } : {},
+    checkedStages: [],
+    notes: Object.fromEntries(NIIF18_NOTE_TEMPLATES.map(n => [n.id, n.body])),
+  };
+}
+
+const state = {
+  activeCompanyId: "EMP-1",
+  companies: [],
+  selectedStageId: 1,
+  activeTab: "MAP",
+  erpSubTab: "REGISTER",
+  fsMode: "NIIF18",
+  coaRubro: "ALL",
+  coaQuery: "",
+  lawCat: "ALL",
+  lawQuery: "",
+  editingEntryId: null,
+  editingAccountCode: null,
+  invoiceLines: [{product:"",units:50,unitCost:40,vatRate:0.16}],
+  editLines: [],
+};
+
+function getActiveCompany(){
+  return state.companies.find(c => c.id === state.activeCompanyId) || state.companies[0];
+}
+
+function saveSuiteToStorage(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    activeCompanyId: state.activeCompanyId,
+    companies: state.companies,
+  })); }catch(e){}
+}
+
+function loadSuiteFromStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && Array.isArray(p.companies) && p.companies.length){
+        state.companies = p.companies;
+        state.activeCompanyId = p.activeCompanyId || p.companies[0].id;
+        state.companies.forEach(c => ensureDefaults(c));
+        return;
+      }
+    }
+  }catch(e){}
+
+  // Demo 1: Bs. por defecto, 1 producto genérico
+  const demo1 = createCompanyDataset("EMP-1","Comercializadora Tinaquillo, C.A.","J-40987654-1","ESPECIAL",1.5,60000,600,"BS",36.50);
+  const year = 2026;
+  demo1.journalEntries = [
+    {id:uid("J"),number:`AS-${year}-0001`,date:"2026-11-01",desc:"Apertura",source:"APERTURA",cashFlowType:"INITIAL",ref:{},meta:{},
+      lines:[
+        {code:"1.1.01.02",name:"Bancos",debit:45000,credit:0},
+        {code:"1.1.04.01",name:"Inventario",debit:18000,credit:0},
+        {code:"3.1.01.01",name:"Capital Social",debit:0,credit:63000},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0002`,date:"2026-11-05",desc:"Compra Fac. #940",source:"FACTURA_COMPRA",cashFlowType:null,
+      ref:{invoice:"000940",control:"00-000940",rif:"J-40123456-7",name:"Mayorista Central, C.A."},
+      meta:{base:8000,vat:1280,total:9280,retIva:0,retMun:0,lines:[{product:"Harina P.A.N.",units:200,unitCost:40,vatRate:0.16,subtotal:8000}]},
+      lines:[
+        {code:"1.1.04.01",name:"Inventario",debit:8000,credit:0},
+        {code:"1.1.05.01",name:"IVA Crédito",debit:1280,credit:0},
+        {code:"2.1.01.01",name:"CxP",debit:0,credit:9280},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0003`,date:"2026-11-12",desc:"Venta Fac. #125",source:"FACTURA_VENTA",cashFlowType:null,
+      ref:{invoice:"000125",control:"00-000125",rif:"J-30112233-4",name:"Supermercado El Centro, C.A."},
+      meta:{base:25000,vat:4000,total:29000,retIva:0,retMun:0,lines:[{product:"Harina P.A.N.",units:461.54,unitCost:32.5,vatRate:0.16,subtotal:25000}]},
+      lines:[
+        {code:"1.1.01.02",name:"Bancos",debit:29000,credit:0},
+        {code:"4.1.01.01",name:"Ventas",debit:0,credit:25000},
+        {code:"2.1.03.01",name:"IVA Débito",debit:0,credit:4000},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0004`,date:"2026-11-12",desc:"Costo venta Fac. #125",source:"COSTO_VENTA",cashFlowType:null,
+      ref:{invoice:"000125"},meta:{lines:[{product:"Harina P.A.N.",units:461.54,unitCost:32.5,subtotal:15000}]},
+      lines:[
+        {code:"5.1.01.01",name:"Costo Ventas",debit:15000,credit:0},
+        {code:"1.1.04.01",name:"Inventario",debit:0,credit:15000},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0005`,date:"2026-11-18",desc:"Venta Fac. #126",source:"FACTURA_VENTA",cashFlowType:null,
+      ref:{invoice:"000126",control:"00-000126",rif:"J-31445566-8",name:"Abastos Cojedes, S.R.L."},
+      meta:{base:10000,vat:1600,total:11600,retIva:0,retMun:0,lines:[{product:"Harina P.A.N.",units:184.62,unitCost:32.5,vatRate:0.16,subtotal:10000}]},
+      lines:[
+        {code:"1.1.01.02",name:"Bancos",debit:11600,credit:0},
+        {code:"4.1.01.01",name:"Ventas",debit:0,credit:10000},
+        {code:"2.1.03.01",name:"IVA Débito",debit:0,credit:1600},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0006`,date:"2026-11-18",desc:"Costo venta Fac. #126",source:"COSTO_VENTA",cashFlowType:null,
+      ref:{invoice:"000126"},meta:{lines:[{product:"Harina P.A.N.",units:184.62,unitCost:32.5,subtotal:6000}]},
+      lines:[
+        {code:"5.1.01.01",name:"Costo Ventas",debit:6000,credit:0},
+        {code:"1.1.04.01",name:"Inventario",debit:0,credit:6000},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0007`,date:"2026-11-20",desc:"Pago nómina y alquiler",source:"MANUAL",cashFlowType:"OPERATING",ref:{},meta:{},
+      lines:[
+        {code:"5.2.01.01",name:"Sueldos",debit:1500,credit:0},
+        {code:"5.2.01.02",name:"Alquiler",debit:1000,credit:0},
+        {code:"1.1.01.02",name:"Bancos",debit:0,credit:2500},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0008`,date:"2026-11-22",desc:"Intereses préstamo",source:"MANUAL",cashFlowType:"FINANCING",ref:{},meta:{},
+      lines:[
+        {code:"5.3.01.01",name:"Gastos Financieros",debit:450,credit:0},
+        {code:"1.1.01.02",name:"Bancos",debit:0,credit:450},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0009`,date:"2026-11-25",desc:"Rendimientos inversión",source:"MANUAL",cashFlowType:"INVESTING",ref:{},meta:{},
+      lines:[
+        {code:"1.1.01.02",name:"Bancos",debit:600,credit:0},
+        {code:"4.2.01.01",name:"Rendimientos",debit:0,credit:600},
+      ]},
+    {id:uid("J"),number:`AS-${year}-0010`,date:"2026-11-30",desc:"Depreciación",source:"MANUAL",cashFlowType:null,ref:{},meta:{},
+      lines:[
+        {code:"5.2.01.05",name:"Depreciación",debit:350,credit:0},
+        {code:"1.1.06.02",name:"Dep. Acum.",debit:0,credit:350},
+      ]},
+  ];
+  demo1.kardex = {
+    "Harina P.A.N.": {code:"Harina P.A.N.",name:"Harina P.A.N.",unitCost:30,moves:[
+      {date:"2026-11-01",doc:"Apertura",detail:"Inventario inicial",inQty:600,outQty:0,balQty:600,avgCost:30,balVal:18000},
+      {date:"2026-11-05",doc:"Fac. #940",detail:"Compra",inQty:200,outQty:0,balQty:800,avgCost:32.5,balVal:26000},
+      {date:"2026-11-12",doc:"Fac. #125",detail:"Venta",inQty:0,outQty:461.54,balQty:338.46,avgCost:32.5,balVal:11000},
+      {date:"2026-11-18",doc:"Fac. #126",detail:"Venta",inQty:0,outQty:184.62,balQty:153.84,avgCost:32.5,balVal:5000},
+    ]}
+  };
+  const demo2 = createCompanyDataset("EMP-2","Ferretería Llanos, C.A.","J-50234567-9","ORDINARIO",1.0,25000,300,"USD",36.50);
+
+  state.companies = [demo1, demo2];
+  state.activeCompanyId = "EMP-1";
+  saveSuiteToStorage();
+}
+
+function ensureDefaults(c){
+  if(!c.coa) c.coa = COA_TEMPLATE.map(x=>({...x}));
+  if(!c.kardex) c.kardex = {};
+  if(!c.checkedStages) c.checkedStages = [];
+  if(!c.notes) c.notes = Object.fromEntries(NIIF18_NOTE_TEMPLATES.map(n=>[n.id,n.body]));
+  if(!c.currency) c.currency = "BS";
+  if(!c.bcvRate) c.bcvRate = 36.50;
+  let counter = c.journalEntries.length;
+  c.journalEntries.forEach(e => {
+    if(!e.number){ counter++; e.number = `AS-2026-${String(counter).padStart(4,"0")}`; }
+  });
+}
+
+/* ============================================================
+   FASE 2 · MOTOR CONTABLE
+   ============================================================ */
+function getAccountByCode(company, code){
+  return company.coa.find(a=>a.code===code) || {code,name:code,nature:"Deudora",rubro:"Activo"};
+}
+function natureOf(company, code){
+  return getAccountByCode(company,code).nature === "Acreedora" ? -1 : 1;
+}
+function classifyAccount(code){
+  if(code.startsWith("4.")) return "INGRESO";
+  if(code.startsWith("5.1")) return "COSTO";
+  if(code.startsWith("5.2")) return "GASTO_OP";
+  if(code.startsWith("5.3")) return "GASTO_FIN";
+  if(code.startsWith("5.4")) return "IMPUESTO";
+  if(code.startsWith("5.5")) return "REME";
+  if(code.startsWith("3.1.03")) return "RESULTADO";
+  if(code.startsWith("3.")) return "PATRIMONIO";
+  if(code.startsWith("2.")) return "PASIVO";
+  if(code.startsWith("1.")) return "ACTIVO";
+  return "OTRO";
+}
+
+function computeLedger(company){
+  const accounts = {};
+  company.journalEntries.forEach(e=>{
+    (e.lines||[]).forEach(l=>{
+      if(!accounts[l.code]) accounts[l.code] = {code:l.code,name:l.name,debit:0,credit:0,movements:[]};
+      accounts[l.code].debit += Number(l.debit)||0;
+      accounts[l.code].credit += Number(l.credit)||0;
+      accounts[l.code].movements.push({
+        date:e.date, desc:e.desc, ref:e.number||e.id,
+        debit:Number(l.debit)||0, credit:Number(l.credit)||0,
+      });
+    });
+  });
+  Object.values(accounts).forEach(a=>{
+    a.balance = a.debit - a.credit;
+    a.movements.sort((x,y)=>x.date.localeCompare(y.date));
+    let s = 0;
+    a.movements.forEach(m=>{ s += m.debit - m.credit; m.running = s; });
+  });
+  return accounts;
+}
+
+function computeTrialBalance(company){
+  const L = computeLedger(company);
+  return Object.values(L).map(a=>({code:a.code,name:a.name,debit:a.debit,credit:a.credit,balance:a.balance}))
+    .sort((x,y)=>x.code.localeCompare(y.code));
+}
+
+function computeSalesBook(company){
+  return company.journalEntries.filter(e=>e.source==="FACTURA_VENTA").map(e=>({
+    date:e.date, rif:e.ref?.rif||"", name:e.ref?.name||"",
+    invoice:e.ref?.invoice||"", control:e.ref?.control||"",
+    total:Number(e.meta?.total)||0, base:Number(e.meta?.base)||0,
+    vat:Number(e.meta?.vat)||0, retIva:Number(e.meta?.retIva)||0,
+  }));
+}
+function computePurchaseBook(company){
+  return company.journalEntries.filter(e=>e.source==="FACTURA_COMPRA").map(e=>({
+    date:e.date, rif:e.ref?.rif||"", name:e.ref?.name||"",
+    invoice:e.ref?.invoice||"", control:e.ref?.control||"",
+    total:Number(e.meta?.total)||0, base:Number(e.meta?.base)||0,
+    vat:Number(e.meta?.vat)||0,
+    retTotal:(Number(e.meta?.retIva)||0)+(Number(e.meta?.retMun)||0),
+  }));
+}
+
+function computeIncomeStatement(company, mode){
+  const L = computeLedger(company);
+  const bal = c => (L[c]?.balance || 0) * natureOf(company, c);
+  const ventas = bal("4.1.01.01");
+  const devol = -bal("4.1.01.02");
+  const ventasNetas = ventas - devol;
+  const costoVentas = bal("5.1.01.01");
+  const gastosOp = bal("5.2.01.01") + bal("5.2.01.02") + bal("5.2.01.03") + bal("5.2.01.05");
+  const rendimientos = bal("4.2.01.01");
+  const gastosFin = bal("5.3.01.01");
+  const islr = bal("5.4.01.01");
+  const remeGasto = bal("5.5.01.01");
+  const remeIng = bal("4.3.01.01");
+  const resultadoOp = ventasNetas - costoVentas - gastosOp - remeGasto + remeIng;
+  const antesFin = resultadoOp + rendimientos;
+  const antesIslr = antesFin - gastosFin;
+  const neto = antesIslr - islr;
+  if(mode === "NIC1"){
+    const utilBruta = ventasNetas - costoVentas;
+    return {mode:"NIC1", ventasNetas, costoVentas, utilidadBruta:utilBruta, gastosOp, rendimientos, gastosFin, islr, resultadoNeto:neto,
+      categorias:[
+        {key:"clasico",label:"Estructura NIC 1",rows:[
+          {label:"Ventas Netas",value:ventasNetas},
+          {label:"(-) Costo de Ventas",value:-costoVentas},
+        ],subtotal:{label:"Utilidad Bruta",value:utilBruta}},
+        {key:"op",label:"Gastos Operativos",rows:[{label:"(-) Gastos Operativos",value:-gastosOp}],
+          subtotal:{label:"Utilidad Operativa",value:utilBruta-gastosOp}},
+        {key:"otros",label:"Otros",rows:[
+          {label:"(+) Rendimientos",value:rendimientos},
+          {label:"(-) Gastos Financieros",value:-gastosFin},
+        ],subtotal:{label:"Utilidad antes de ISLR",value:utilBruta-gastosOp+rendimientos-gastosFin}},
+        {key:"islr",label:"Impuestos",rows:[{label:"(-) ISLR",value:-islr}],
+          subtotal:{label:"Resultado Neto",value:neto,total:true}},
+      ]};
+  }
+  return {mode:"NIIF18", ventasNetas, costoVentas, gastosOp, resultadoOperativo:resultadoOp,
+    rendimientos, resultadoAntesFin:antesFin, gastosFin, resultadoAntesIslr:antesIslr,
+    islr, resultadoNeto:neto, remeGasto, remeIng,
+    categorias:[
+      {key:"operacion",label:"Categoría de Operación",rows:[
+        {label:"Ventas Netas",value:ventasNetas},
+        {label:"(-) Costo de Ventas",value:-costoVentas},
+        {label:"(-) Gastos Operativos",value:-gastosOp},
+      ],subtotal:{label:"Resultado Operativo (NIIF 18)",value:resultadoOp}},
+      {key:"inversion",label:"Categoría de Inversión",rows:[
+        {label:"(+) Rendimientos",value:rendimientos},
+      ],subtotal:{label:"Resultado antes de Financiación e ISLR",value:antesFin}},
+      {key:"financiacion",label:"Categoría de Financiación",rows:[
+        {label:"(-) Gastos Financieros",value:-gastosFin},
+      ],subtotal:{label:"Resultado antes de ISLR",value:antesIslr}},
+      {key:"impuestos",label:"Categoría de Impuestos",rows:[
+        {label:"(-) ISLR",value:-islr},
+      ],subtotal:{label:"Resultado Neto del Ejercicio",value:neto,total:true}},
+    ]};
+}
+
+function computeBalanceSheet(company){
+  const L = computeLedger(company);
+  const is = computeIncomeStatement(company, "NIIF18");
+  const activo=[],pasivo=[],patrimonio=[];
+  Object.values(L).forEach(a=>{
+    if(!a.balance) return;
+    const nat = natureOf(company, a.code);
+    const val = a.balance * nat;
+    const cls = classifyAccount(a.code);
+    if(cls==="ACTIVO") activo.push({code:a.code,name:a.name,value:val});
+    else if(cls==="PASIVO") pasivo.push({code:a.code,name:a.name,value:val});
+    else if(cls==="PATRIMONIO") patrimonio.push({code:a.code,name:a.name,value:val});
+  });
+  const hasRes = patrimonio.some(p=>p.code==="3.1.03.01" && p.value!==0);
+  if(!hasRes && is.resultadoNeto!==0){
+    patrimonio.push({code:"3.1.03.01",name:"Resultado del Ejercicio",value:is.resultadoNeto});
+  }
+  const tA = activo.reduce((s,x)=>s+x.value,0);
+  const tP = pasivo.reduce((s,x)=>s+x.value,0);
+  const tPat = patrimonio.reduce((s,x)=>s+x.value,0);
+  return {activo,pasivo,patrimonio,totalActivo:tA,totalPasivo:tP,totalPatrimonio:tPat,
+    totalPasivoPatrimonio:tP+tPat,
+    cuadra: Math.abs(tA-(tP+tPat))<0.01};
+}
+
+function computeEquityStatement(company){
+  const bs = computeBalanceSheet(company);
+  const is = computeIncomeStatement(company,"NIIF18");
+  const cap = bs.patrimonio.filter(p=>p.code==="3.1.01.01").reduce((s,x)=>s+x.value,0);
+  const res = bs.patrimonio.filter(p=>p.code==="3.1.02.01").reduce((s,x)=>s+x.value,0);
+  const resultado = is.resultadoNeto;
+  return {capital:cap, reserva:res, resultado, total:cap+res+resultado};
+}
+
+function computeCashFlow(company){
+  const b = {OPERATING:0,INVESTING:0,FINANCING:0};
+  let ini = 0;
+  company.journalEntries.forEach(e=>{
+    const cashLines = (e.lines||[]).filter(l=>l.code==="1.1.01.01"||l.code==="1.1.01.02");
+    if(!cashLines.length) return;
+    const net = cashLines.reduce((s,l)=>s+(Number(l.debit)||0)-(Number(l.credit)||0),0);
+    const type = e.cashFlowType || "OPERATING";
+    if(type==="INITIAL") ini += net;
+    else if(b[type]!==undefined) b[type] += net;
+    else b.OPERATING += net;
+  });
+  const varNeta = b.OPERATING + b.INVESTING + b.FINANCING;
+  return {saldoInicial:ini, operacion:b.OPERATING, inversion:b.INVESTING,
+    financiacion:b.FINANCING, variacionNeta:varNeta, saldoFinal:ini+varNeta};
+}
+
+function evaluateRetentions(company, opType, partySpecial, base, vat){
+  const isSpecial = company.vatType === "ESPECIAL";
+  const needsRetIva = opType==="COMPRA" && isSpecial && partySpecial==="SI";
+  const retIva = needsRetIva ? round2(vat * 0.75) : 0;
+  const needsRetMun = opType==="COMPRA";
+  const retMun = needsRetMun ? round2(base * (Number(company.munRate||0)/100)) : 0;
+  let level="ok",msg="";
+  if(needsRetIva && needsRetMun){
+    level="danger";
+    msg=`⚠ Retención IVA 75% (${fmt(retIva)}) + Municipal ${company.munRate}% (${fmt(retMun)}). Total: ${fmt(retIva+retMun)}.`;
+  } else if(needsRetIva){
+    level="danger"; msg=`⚠ Retención IVA 75% (${fmt(retIva)}).`;
+  } else if(needsRetMun){
+    level="warn"; msg=`🟡 Retención Municipal ${company.munRate}% (${fmt(retMun)}).`;
+  } else {
+    level="ok"; msg="🟢 No requiere retención.";
+  }
+  return {needsRetIva,needsRetMun,retIva,retMun,level,msg};
+}
+
+function computeInflationAdjustment(company){
+  const L = computeLedger(company);
+  const start = Number(company.inpcStart)||100;
+  const end = Number(company.inpcEnd)||128;
+  const factor = end/start;
+  const nonMon = [
+    {code:"1.1.04.01",label:"Inventario de Mercancías"},
+    {code:"1.1.06.01",label:"Propiedades, Planta y Equipo"},
+    {code:"3.1.01.01",label:"Capital Social"},
+  ];
+  const rows = nonMon.map(nm=>{
+    const hist = (L[nm.code]?.balance || 0) * natureOf(company, nm.code);
+    const reexp = hist * factor;
+    return {code:nm.code, label:nm.label, hist, factor, reexp, ajuste: reexp - hist};
+  });
+  const monCodes = ["1.1.01.01","1.1.01.02","1.1.03.01","2.1.01.01","2.1.03.01","2.1.03.02"];
+  const netMon = monCodes.reduce((s,c)=>s+((L[c]?.balance||0)*natureOf(company,c)),0);
+  const remeMon = round2(netMon * (factor-1));
+  const totalNoMon = rows.reduce((s,r)=>s+r.ajuste,0);
+  return {factor, rows, remeMonetario:remeMon, totalAjusteNoMon:totalNoMon, remeNeto: round2(totalNoMon - remeMon)};
+}
+
+/* ============================================================
+   FASE 3 · CONTROLADORES
+   ============================================================ */
+function notify(msg, isError=false){
+  const bar = document.getElementById("toastBar");
+  const m = document.getElementById("toastMessage");
+  if(!bar||!m) return;
+  m.textContent = msg;
+  bar.classList.toggle("error", !!isError);
+  bar.classList.add("show");
+  clearTimeout(notify._t);
+  notify._t = setTimeout(()=>bar.classList.remove("show"), 3500);
+}
+
+function rebuildKardexFromEntries(company){
+  const kardex = {};
+  const sorted = [...company.journalEntries].sort((a,b)=>a.date.localeCompare(b.date));
+  sorted.forEach(e=>{
+    if(e.source==="APERTURA"){
+      const inv = (e.lines||[]).find(l=>l.code==="1.1.04.01");
+      if(inv && inv.debit>0){
+        const prod = "PRODUCTO-GENERICO";
+        if(!kardex[prod]) kardex[prod] = {code:prod,name:"Mercancía genérica",unitCost:30,moves:[]};
+        kardex[prod].moves.push({date:e.date,doc:"Apertura",detail:e.desc,
+          inQty:inv.debit/30,outQty:0,balQty:inv.debit/30,avgCost:30,balVal:inv.debit});
+      }
+    } else if(e.source==="FACTURA_COMPRA" && e.meta?.lines){
+      e.meta.lines.forEach(line=>{
+        const prod = line.product || "PRODUCTO-GENERICO";
+        if(!kardex[prod]) kardex[prod] = {code:prod,name:prod,unitCost:line.unitCost,moves:[]};
+        const last = kardex[prod].moves[kardex[prod].moves.length-1];
+        const prevQty = last?last.balQty:0;
+        const prevVal = last?last.balVal:0;
+        const newQty = prevQty + line.units;
+        const newVal = prevVal + (line.units*line.unitCost);
+        kardex[prod].moves.push({date:e.date,doc:`Fac. #${e.ref?.invoice||""}`,detail:"Compra",
+          inQty:line.units,outQty:0,balQty:newQty,avgCost:newQty>0?newVal/newQty:0,balVal:newVal});
+      });
+    } else if(e.source==="COSTO_VENTA" && e.meta?.lines){
+      e.meta.lines.forEach(line=>{
+        const prod = line.product || "PRODUCTO-GENERICO";
+        if(!kardex[prod]) kardex[prod] = {code:prod,name:prod,unitCost:line.unitCost,moves:[]};
+        const last = kardex[prod].moves[kardex[prod].moves.length-1];
+        const prevQty = last?last.balQty:0;
+        const prevVal = last?last.balVal:0;
+        const avg = prevQty>0?prevVal/prevQty:line.unitCost;
+        const outVal = line.units*avg;
+        const newQty = Math.max(0,prevQty-line.units);
+        const newVal = Math.max(0,prevVal-outVal);
+        kardex[prod].moves.push({date:e.date,doc:`Fac. #${e.ref?.invoice||""}`,detail:"Venta",
+          inQty:0,outQty:line.units,balQty:newQty,avgCost:avg,balVal:newVal});
+      });
+    }
+  });
+  company.kardex = kardex;
+}
+
+function addInvoiceToCompany(data){
+  const company = getActiveCompany();
+  const {opType,date,invoice,control,rif,name,partySpecial,payMethod,lines,retIva,retMun} = data;
+  const totalBase = lines.reduce((s,l)=>s+(l.units*l.unitCost),0);
+  const totalVat = lines.reduce((s,l)=>s+(l.units*l.unitCost*l.vatRate),0);
+  const total = round2(totalBase+totalVat);
+  const year = date.slice(0,4);
+  const number = nextEntryNumber(company, year);
+  if(opType==="COMPRA"){
+    const jl = [{code:"1.1.04.01",name:"Inventario",debit:round2(totalBase),credit:0}];
+    if(totalVat>0) jl.push({code:"1.1.05.01",name:"IVA Crédito",debit:round2(totalVat),credit:0});
+    if(retMun>0) jl.push({code:"2.1.04.01",name:"Ret. Municipal",debit:0,credit:round2(retMun)});
+    if(retIva>0) jl.push({code:"2.1.04.01",name:"Ret. IVA",debit:0,credit:round2(retIva)});
+    const netPay = round2(total-retIva-retMun);
+    const payAcc = payMethod==="CONTADO"?"1.1.01.02":"2.1.01.01";
+    jl.push({code:payAcc,name:payMethod==="CONTADO"?"Bancos":"CxP",debit:0,credit:netPay});
+    company.journalEntries.push({
+      id:uid("J"),number,date,source:"FACTURA_COMPRA",
+      desc:`Compra Fac. #${invoice} · ${name}`,
+      cashFlowType: payMethod==="CONTADO"?"OPERATING":null,
+      ref:{invoice,control,rif,name},
+      meta:{base:round2(totalBase),vat:round2(totalVat),total,retIva,retMun,lines},
+      lines:jl,
+    });
+  } else {
+    const payAcc = payMethod==="CONTADO"?"1.1.01.02":"1.1.03.01";
+    const jl = [
+      {code:payAcc,name:payMethod==="CONTADO"?"Bancos":"CxC",debit:total,credit:0},
+      {code:"4.1.01.01",name:"Ventas",debit:0,credit:round2(totalBase)},
+    ];
+    if(totalVat>0) jl.push({code:"2.1.03.01",name:"IVA Débito",debit:0,credit:round2(totalVat)});
+    company.journalEntries.push({
+      id:uid("J"),number,date,source:"FACTURA_VENTA",
+      desc:`Venta Fac. #${invoice} · ${name}`,
+      cashFlowType: payMethod==="CONTADO"?"OPERATING":null,
+      ref:{invoice,control,rif,name},
+      meta:{base:round2(totalBase),vat:round2(totalVat),total,retIva:0,retMun:0,lines},
+      lines:jl,
+    });
+    const costoLines = [];
+    let costoTotal = 0;
+    lines.forEach(line=>{
+      const prod = line.product || "PRODUCTO-GENERICO";
+      const kp = company.kardex[prod];
+      const last = kp?.moves[kp.moves.length-1];
+      const avg = last?last.avgCost:line.unitCost;
+      const costo = round2(line.units*avg);
+      costoTotal += costo;
+      costoLines.push({product:prod,units:line.units,unitCost:avg,subtotal:costo});
+    });
+    if(costoTotal>0){
+      const cn = nextEntryNumber(company,year);
+      company.journalEntries.push({
+        id:uid("J"),number:cn,date,source:"COSTO_VENTA",
+        desc:`Costo venta Fac. #${invoice}`,cashFlowType:null,
+        ref:{invoice},meta:{lines:costoLines},
+        lines:[
+          {code:"5.1.01.01",name:"Costo Ventas",debit:round2(costoTotal),credit:0},
+          {code:"1.1.04.01",name:"Inventario",debit:0,credit:round2(costoTotal)},
+        ],
+      });
+    }
+  }
+  rebuildKardexFromEntries(company);
+  saveSuiteToStorage();
+  notify("Factura registrada y sincronizada.");
+}
+
+function addManualEntryToCompany(data){
+  const company = getActiveCompany();
+  const {date,desc,cashFlow,debitAcc,creditAcc,amount} = data;
+  const amt = round2(amount);
+  if(!amt||amt<=0){ notify("Monto inválido", true); return; }
+  const dAcc = getAccountByCode(company,debitAcc);
+  const cAcc = getAccountByCode(company,creditAcc);
+  const year = date.slice(0,4);
+  const number = nextEntryNumber(company,year);
+  company.journalEntries.push({
+    id:uid("J"),number,date,source:"MANUAL",desc,cashFlowType:cashFlow,ref:{},meta:{},
+    lines:[
+      {code:debitAcc,name:dAcc.name,debit:amt,credit:0},
+      {code:creditAcc,name:cAcc.name,debit:0,credit:amt},
+    ],
+  });
+  saveSuiteToStorage();
+  notify("Asiento contabilizado.");
+}
+
+function updateJournalEntry(entryId, data){
+  const company = getActiveCompany();
+  const entry = company.journalEntries.find(e=>e.id===entryId);
+  if(!entry){ notify("Asiento no encontrado", true); return; }
+  const tD = data.lines.reduce((s,l)=>s+(Number(l.debit)||0),0);
+  const tC = data.lines.reduce((s,l)=>s+(Number(l.credit)||0),0);
+  if(Math.abs(tD-tC)>0.01){ notify("El asiento no cuadra: Debe ≠ Haber", true); return; }
+  entry.date = data.date;
+  entry.desc = data.desc;
+  entry.lines = data.lines.map(l=>{
+    const acc = getAccountByCode(company, l.code);
+    return {code:l.code, name:acc.name, debit:round2(l.debit), credit:round2(l.credit)};
+  });
+  if(entry.source==="FACTURA_COMPRA"||entry.source==="COSTO_VENTA"){
+    rebuildKardexFromEntries(company);
+  }
+  saveSuiteToStorage();
+  notify("Asiento actualizado.");
+}
+
+function deleteJournalEntry(entryId){
+  const company = getActiveCompany();
+  const entry = company.journalEntries.find(e=>e.id===entryId);
+  if(!entry){ notify("Asiento no encontrado", true); return; }
+  company.journalEntries = company.journalEntries.filter(e=>e.id!==entryId);
+  if(entry.source==="FACTURA_COMPRA"||entry.source==="COSTO_VENTA"){
+    rebuildKardexFromEntries(company);
+  }
+  saveSuiteToStorage();
+  notify("Asiento eliminado y libros recalculados.");
+}
+
+function postInflationAdjustment(){
+  const company = getActiveCompany();
+  const calc = computeInflationAdjustment(company);
+  if(Math.abs(calc.remeNeto)<0.01){ notify("Sin ajuste significativo.", true); return; }
+  const lines = [];
+  calc.rows.forEach(r=>{
+    if(Math.abs(r.ajuste)>=0.01){
+      lines.push({code:r.code,name:r.label+" (Reexpresión)",
+        debit:r.ajuste>0?r.ajuste:0,credit:r.ajuste<0?-r.ajuste:0});
+    }
+  });
+  if(Math.abs(calc.remeMonetario)>=0.01){
+    lines.push({code:"5.5.01.01",name:"REME Monetario",
+      debit:calc.remeMonetario>0?calc.remeMonetario:0,
+      credit:calc.remeMonetario<0?-calc.remeMonetario:0});
+  }
+  const tD = lines.reduce((s,l)=>s+l.debit,0);
+  const tC = lines.reduce((s,l)=>s+l.credit,0);
+  const diff = round2(tD-tC);
+  if(Math.abs(diff)>=0.01){
+    if(diff>0) lines.push({code:"4.3.01.01",name:"REME Ganancia",debit:0,credit:diff});
+    else lines.push({code:"5.5.01.01",name:"REME Pérdida",debit:-diff,credit:0});
+  }
+  const number = nextEntryNumber(company,"2026");
+  company.journalEntries.push({
+    id:uid("J"),number,date:"2026-11-30",source:"AJUSTE_INFLACION",
+    desc:`Ajuste Inflación INPC ${company.inpcStart}→${company.inpcEnd}`,
+    cashFlowType:null,ref:{},meta:{factor:calc.factor},lines,
+  });
+  saveSuiteToStorage();
+  notify("Asiento de Ajuste contabilizado.");
+  renderAll();
+}
+
+/* ============================================================
+   FASE 4 · VISTAS (render)
+   ============================================================ */
+function renderCompanyBar(){
+  const sel = document.getElementById("companySelector");
+  if(!sel) return;
+  sel.innerHTML = state.companies.map(c=>
+    `<option value="${c.id}" ${c.id===state.activeCompanyId?"selected":""}>${c.name} · ${c.rif}</option>`
+  ).join("");
+  const c = getActiveCompany();
+  const info = document.getElementById("sidebarCompanyInfo");
+  if(info) info.innerHTML = `
+    <strong>${c.name}</strong><br>
+    RIF: ${c.rif}<br>
+    ${c.vatType==="ESPECIAL"?"Agente Ret. IVA 75%":"Ordinario IVA"}<br>
+    Ret. Mun.: ${c.munRate}%<br>
+    Moneda: ${c.currency==="BS"?"Bs.":"USD"}<br>
+    Tasa: ${c.bcvRate} Bs/USD<br>
+    INPC: ${c.inpcStart}→${c.inpcEnd}
+  `;
+}
+
+function renderDetailPanel(stageId){
+  const s = STATIONS.find(x=>x.id===stageId) || STATIONS[0];
+  const m = getPhaseMeta(s.phase);
+  document.getElementById("detailPhaseBadge").textContent = m.label;
+  document.getElementById("detailPhaseBadge").style.background = m.bg;
+  document.getElementById("detailPhaseBadge").style.color = m.color;
+  document.getElementById("detailStepCounter").textContent = `Estación ${s.id} de 10`;
+  document.getElementById("detailNumBadge").textContent = s.id;
+  document.getElementById("detailNumBadge").style.background = m.color;
+  document.getElementById("detailTitle").textContent = s.title;
+  document.getElementById("detailSubtitle").textContent = s.subtitle;
+  document.getElementById("detailOperation").textContent = s.operation;
+  document.getElementById("detailNorm").textContent = s.norm;
+  document.getElementById("detailEntry").textContent = s.entry;
+  document.getElementById("detailDocs").innerHTML = s.documents.map(d=>`<li>${d}</li>`).join("");
+  document.getElementById("detailControls").innerHTML = s.controls.map(d=>`<li>${d}</li>`).join("");
+  document.getElementById("activeStagePill").textContent = `Estación ${s.id} de 10`;
+  document.getElementById("prevStageBtn").disabled = s.id===1;
+  document.getElementById("nextStageBtn").disabled = s.id===10;
+}
+
+function renderQuickButtons(){
+  const grid = document.getElementById("quickButtonsGrid");
+  if(!grid) return;
+  grid.innerHTML = STATIONS.map(s=>{
+    const m = getPhaseMeta(s.phase);
+    return `<button type="button" class="quick-btn ${s.id===state.selectedStageId?"current":""}" data-stage="${s.id}">
+      <span class="quick-num" style="background:${m.color}">${s.id}</span>
+      <span>${s.mapLabel}</span>
+    </button>`;
+  }).join("");
+  grid.querySelectorAll("[data-stage]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.selectedStageId = Number(btn.getAttribute("data-stage"));
+      renderDetailPanel(state.selectedStageId);
+      renderSvgNodes();
+      renderQuickButtons();
+    });
+  });
+}
+
+function renderSvgNodes(){
+  const layer = document.getElementById("svgNodesLayer");
+  if(!layer) return;
+  layer.innerHTML = "";
+  STATIONS.forEach(s=>{
+    const m = getPhaseMeta(s.phase);
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class", `station-node ${s.id===state.selectedStageId?"active":""}`);
+    g.setAttribute("transform", `translate(${s.x},${s.y})`);
+    g.innerHTML = `
+      <circle class="node-ring" r="34" fill="#fff" stroke="${m.color}" stroke-width="3" filter="url(#sombraEstacion)"/>
+      <circle r="26" fill="${m.color}"/>
+      <text text-anchor="middle" dy="6" font-family="Palatino Linotype,serif" font-size="22" font-weight="700" fill="#fff">${s.id}</text>
+      <text text-anchor="middle" y="58" font-family="Palatino Linotype,serif" font-size="11" font-weight="700" fill="#1f2933">${s.mapLabel}</text>
+    `;
+    g.addEventListener("click", ()=>{
+      state.selectedStageId = s.id;
+      renderDetailPanel(s.id);
+      renderSvgNodes();
+      renderQuickButtons();
+    });
+    layer.appendChild(g);
+  });
+}
+
+function renderSvgPaths(){
+  const layer = document.getElementById("svgPathsLayer");
+  if(!layer) return;
+  layer.innerHTML = "";
+  for(let i=0;i<STATIONS.length-1;i++){
+    const a = STATIONS[i], b = STATIONS[i+1];
+    const midX = (a.x+b.x)/2, midY = (a.y+b.y)/2;
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const ctrlX = midX - dy*0.09, ctrlY = midY + dx*0.09;
+    const d = `M ${a.x} ${a.y} Q ${ctrlX} ${ctrlY} ${b.x} ${b.y}`;
+    const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill","none");
+    path.setAttribute("stroke","#a87721");
+    path.setAttribute("stroke-width","2.2");
+    path.setAttribute("stroke-dasharray","6 4");
+    path.setAttribute("marker-end","url(#flechaDorada)");
+    layer.appendChild(path);
+  }
+}
+
+function renderInvoiceLines(){
+  const tbody = document.getElementById("invoiceLinesBody");
+  if(!tbody) return;
+  tbody.innerHTML = state.invoiceLines.map((l,i)=>`
+    <tr>
+      <td><input type="text" data-line-idx="${i}" data-line-field="product" value="${l.product||""}" placeholder="Nombre producto"/></td>
+      <td><input type="number" class="num" data-line-idx="${i}" data-line-field="units" value="${l.units}" min="0.01" step="0.01"/></td>
+      <td><input type="number" class="num" data-line-idx="${i}" data-line-field="unitCost" value="${l.unitCost}" min="0.01" step="0.01"/></td>
+      <td><select data-line-idx="${i}" data-line-field="vatRate">
+        <option value="0.16" ${l.vatRate===0.16?"selected":""}>16%</option>
+        <option value="0.08" ${l.vatRate===0.08?"selected":""}>8%</option>
+        <option value="0" ${l.vatRate===0?"selected":""}>0%</option>
+      </select></td>
+      <td style="text-align:right;font-family:var(--f-mono)">${fmt(l.units*l.unitCost)}</td>
+      <td><button type="button" class="btn-del btn-mini" data-del-line="${i}">✕</button></td>
+    </tr>
+  `).join("");
+  const base = state.invoiceLines.reduce((s,l)=>s+l.units*l.unitCost,0);
+  const vat = state.invoiceLines.reduce((s,l)=>s+l.units*l.unitCost*l.vatRate,0);
+  document.getElementById("invBaseTotal").textContent = fmt(base);
+  document.getElementById("invVatTotal").textContent = fmt(vat);
+  document.getElementById("invTotal").textContent = fmt(base+vat);
+  tbody.querySelectorAll("[data-line-field]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const idx = parseInt(inp.getAttribute("data-line-idx"),10);
+      const f = inp.getAttribute("data-line-field");
+      const v = f==="product"?inp.value:parseNum(inp.value);
+      state.invoiceLines[idx][f] = v;
+      renderInvoiceLines();
+      updateRetentionAdvice();
+    });
+  });
+  tbody.querySelectorAll("[data-del-line]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const idx = parseInt(btn.getAttribute("data-del-line"),10);
+      state.invoiceLines.splice(idx,1);
+      if(state.invoiceLines.length===0) state.invoiceLines=[{product:"",units:1,unitCost:1,vatRate:0.16}];
+      renderInvoiceLines();
+      updateRetentionAdvice();
+    });
+  });
+}
+
+function updateRetentionAdvice(){
+  const company = getActiveCompany();
+  const opType = document.getElementById("docOpType")?.value || "COMPRA";
+  const partySpecial = document.getElementById("docPartySpecial")?.value || "NO";
+  const base = state.invoiceLines.reduce((s,l)=>s+l.units*l.unitCost,0);
+  const vat = state.invoiceLines.reduce((s,l)=>s+l.units*l.unitCost*l.vatRate,0);
+  const res = evaluateRetentions(company, opType, partySpecial, base, vat);
+  const box = document.getElementById("retentionCheckerBox");
+  if(!box) return;
+  box.classList.remove("ok","warn","danger");
+  box.classList.add(res.level);
+  document.getElementById("retentionAdviceText").textContent = res.msg;
+  document.getElementById("chkRetIva").checked = res.needsRetIva;
+  document.getElementById("chkRetMun").checked = res.needsRetMun;
+}
+
+function renderGeneralJournal(){
+  const company = getActiveCompany();
+  const sym = currencySymbol(company);
+  const tbody = document.getElementById("generalJournalTableBody");
+  if(!tbody) return;
+  let rows = "";
+  const entries = [...company.journalEntries].sort((a,b)=>a.date.localeCompare(b.date));
+  entries.forEach(e=>{
+    (e.lines||[]).forEach((l,idx)=>{
+      rows += `<tr>
+        <td>${idx===0?`${e.date}<br><small style="color:var(--marino);font-weight:700">${e.number||e.id}</small>`:""}</td>
+        <td class="code-cell">${l.code}</td>
+        <td>${l.name}${idx===0?`<br><small style="color:#64748b">${e.desc}</small>`:""}</td>
+        <td style="text-align:right;font-family:var(--f-mono)">${l.debit?sym+" "+fmt(l.debit):""}</td>
+        <td style="text-align:right;font-family:var(--f-mono)">${l.credit?sym+" "+fmt(l.credit):""}</td>
+        <td style="text-align:center">${idx===0?`
+          <button type="button" class="btn-edit btn-mini" data-edit-entry="${e.id}" title="Editar">✏️</button>
+          <button type="button" class="btn-del btn-mini" data-del-entry="${e.id}" title="Eliminar">🗑️</button>
+        `:""}</td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML = rows;
+  tbody.querySelectorAll("[data-edit-entry]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-edit-entry");
+      const entry = company.journalEntries.find(e=>e.id===id);
+      if(entry) openEditEntryModal(entry);
+    });
+  });
+  tbody.querySelectorAll("[data-del-entry]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-del-entry");
+      if(confirm("¿Eliminar este asiento? Se recalcularán Kardex, SENIAT y EE.FF.")){
+        deleteJournalEntry(id);
+        renderAll();
+      }
+    });
+  });
+}
+
+function openEditEntryModal(entry){
+  state.editingEntryId = entry.id;
+  const company = getActiveCompany();
+  document.getElementById("editEntryDate").value = entry.date;
+  document.getElementById("editEntryDesc").value = entry.desc;
+  state.editLines = entry.lines.map(l=>({code:l.code,debit:l.debit,credit:l.credit}));
+  renderEditLines();
+  document.getElementById("editEntryModal").classList.add("open");
+}
+
+function renderEditLines(){
+  const company = getActiveCompany();
+  const tbody = document.getElementById("editEntryLinesBody");
+  if(!tbody) return;
+  tbody.innerHTML = state.editLines.map((l,i)=>`
+    <tr>
+      <td><select data-edit-line-idx="${i}" data-edit-line-field="code">${company.coa.map(a=>
+        `<option value="${a.code}" ${a.code===l.code?"selected":""}>${a.code} · ${a.name}</option>`).join("")}</select></td>
+      <td><input type="number" class="num" data-edit-line-idx="${i}" data-edit-line-field="debit" value="${l.debit||0}" min="0" step="0.01"/></td>
+      <td><input type="number" class="num" data-edit-line-idx="${i}" data-edit-line-field="credit" value="${l.credit||0}" min="0" step="0.01"/></td>
+    </tr>
+  `).join("");
+  tbody.querySelectorAll("[data-edit-line-field]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const idx = parseInt(inp.getAttribute("data-edit-line-idx"),10);
+      const f = inp.getAttribute("data-edit-line-field");
+      state.editLines[idx][f] = f==="code"?inp.value:parseNum(inp.value);
+      updateEditTotals();
+    });
+  });
+  updateEditTotals();
+}
+
+function updateEditTotals(){
+  const d = state.editLines.reduce((s,l)=>s+(l.debit||0),0);
+  const c = state.editLines.reduce((s,l)=>s+(l.credit||0),0);
+  document.getElementById("editTotalDebit").textContent = fmt(d);
+  document.getElementById("editTotalCredit").textContent = fmt(c);
+  const st = document.getElementById("editBalanceStatus");
+  if(Math.abs(d-c)<0.01){ st.textContent="✓ Cuadra"; st.style.color="#166534"; }
+  else { st.textContent="⚠ Descuadre: "+fmt(d-c); st.style.color="#991b1b"; }
+}
+
+function renderLedgerFilter(){
+  const sel = document.getElementById("ledgerAccountFilter");
+  if(!sel) return;
+  const company = getActiveCompany();
+  const L = computeLedger(company);
+  const codes = Object.keys(L).sort();
+  const prev = sel.value;
+  sel.innerHTML = codes.map(c=>`<option value="${c}">${c} · ${L[c].name}</option>`).join("");
+  if(codes.includes(prev)) sel.value = prev;
+  else if(codes.length) sel.value = codes[0];
+}
+
+function renderAnalyticalLedger(){
+  const company = getActiveCompany();
+  const sym = currencySymbol(company);
+  const sel = document.getElementById("ledgerAccountFilter");
+  const tbody = document.getElementById("analyticalLedgerBody");
+  if(!sel||!tbody) return;
+  const L = computeLedger(company);
+  const acc = L[sel.value];
+  if(!acc){ tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">Sin movimientos</td></tr>`; return; }
+  tbody.innerHTML = acc.movements.map(m=>`<tr>
+    <td>${m.date}<br><small>${m.ref}</small></td>
+    <td>${m.desc}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${m.debit?sym+" "+fmt(m.debit):""}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${m.credit?sym+" "+fmt(m.credit):""}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${sym} ${fmt(m.running)}</td>
+  </tr>`).join("") + `<tr class="total-row"><td colspan="4"><strong>Saldo Final</strong></td><td style="text-align:right"><strong>${sym} ${fmt(acc.balance)}</strong></td></tr>`;
+}
+
+function renderSeniat(){
+  const company = getActiveCompany();
+  const sym = currencySymbol(company);
+  const sales = computeSalesBook(company);
+  const purch = computePurchaseBook(company);
+  const dF = sales.reduce((s,x)=>s+x.vat,0);
+  const cF = purch.reduce((s,x)=>s+x.vat,0);
+  const ivaRet = sales.reduce((s,x)=>s+x.retIva,0);
+  const retPrac = purch.reduce((s,x)=>s+x.retTotal,0);
+  const ivaPag = round2(dF - cF - ivaRet);
+  const kpi = document.getElementById("seniatKpiStrip");
+  if(kpi) kpi.innerHTML = `
+    <div class="kpi-card"><span>Débito Fiscal</span><strong>${sym} ${fmt(dF)}</strong></div>
+    <div class="kpi-card"><span>Crédito Fiscal</span><strong>${sym} ${fmt(cF)}</strong></div>
+    <div class="kpi-card ${ivaPag>0?"alert":""}"><span>IVA a Pagar</span><strong>${sym} ${fmt(ivaPag)}</strong></div>
+    <div class="kpi-card"><span>IVA Retenido</span><strong>${sym} ${fmt(ivaRet)}</strong></div>
+    <div class="kpi-card"><span>Retenciones Practicadas</span><strong>${sym} ${fmt(retPrac)}</strong></div>
+  `;
+  const sb = document.getElementById("salesBookBody");
+  if(sb) sb.innerHTML = sales.map(x=>`<tr>
+    <td>${x.date}</td><td>${x.rif}</td><td>${x.name}</td>
+    <td>${x.invoice}</td><td>${x.control}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.total)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.base)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.vat)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.retIva)}</td>
+  </tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:#64748b">Sin ventas</td></tr>`;
+  const pb = document.getElementById("purchasesBookBody");
+  if(pb) pb.innerHTML = purch.map(x=>`<tr>
+    <td>${x.date}</td><td>${x.rif}</td><td>${x.name}</td>
+    <td>${x.invoice}</td><td>${x.control}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.total)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.base)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.vat)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${fmt(x.retTotal)}</td>
+  </tr>`).join("") || `<tr><td colspan="9" style="text-align:center;color:#64748b">Sin compras</td></tr>`;
+}
+
+function renderKardex(){
+  const company = getActiveCompany();
+  const sym = currencySymbol(company);
+  const kardex = company.kardex || {};
+  const products = Object.keys(kardex);
+  let tQty = 0, tVal = 0;
+  products.forEach(p=>{
+    const last = kardex[p].moves[kardex[p].moves.length-1];
+    if(last){ tQty += last.balQty; tVal += last.balVal; }
+  });
+  const kpi = document.getElementById("kardexKpiStrip");
+  if(kpi) kpi.innerHTML = `
+    <div class="kpi-card"><span>Productos</span><strong>${products.length}</strong></div>
+    <div class="kpi-card"><span>Unidades Totales</span><strong>${fmtInt(tQty)}</strong></div>
+    <div class="kpi-card"><span>Valor Inventario</span><strong>${sym} ${fmt(tVal)}</strong></div>
+  `;
+  const tbody = document.getElementById("kardexTableBody");
+  if(tbody){
+    let rows = "";
+    products.forEach(p=>{
+      const prod = kardex[p];
+      rows += `<tr style="background:#fef3c7"><td colspan="8"><strong>📦 ${prod.name} (${prod.code})</strong></td></tr>`;
+      prod.moves.forEach(m=>{
+        rows += `<tr>
+          <td>${m.date}<br><small>${m.doc}</small></td>
+          <td>${prod.name}</td>
+          <td>${m.detail}</td>
+          <td style="text-align:right">${m.inQty?fmtInt(m.inQty):""}</td>
+          <td style="text-align:right">${m.outQty?fmtInt(m.outQty):""}</td>
+          <td style="text-align:right">${fmtInt(m.balQty)}</td>
+          <td style="text-align:right">${sym} ${fmt(m.avgCost)}</td>
+          <td style="text-align:right">${sym} ${fmt(m.balVal)}</td>
+        </tr>`;
+      });
+    });
+    tbody.innerHTML = rows || `<tr><td colspan="8" style="text-align:center;color:#64748b">Sin movimientos</td></tr>`;
+  }
+}
+
+function renderStatements(){
+  const company = getActiveCompany();
+  const is = computeIncomeStatement(company, state.fsMode);
+  const bs = computeBalanceSheet(company);
+  const eq = computeEquityStatement(company);
+  const cf = computeCashFlow(company);
+
+  document.getElementById("incomeStatementTitle").textContent = state.fsMode==="NIIF18"?"1. Estado de Resultados (NIIF 18)":"1. Estado de Resultados (NIC 1)";
+  document.getElementById("incomeStatementBadge").textContent = state.fsMode==="NIIF18"?"NIIF 18 · 5 Categorías":"NIC 1 · Clásico";
+  const isBody = document.getElementById("incomeStatementBody");
+  if(isBody){
+    let html = "";
+    is.categorias.forEach(cat=>{
+      html += `<tr class="cat-row ${state.fsMode==="NIIF18"?"cat-niif18":""}"><td colspan="2">${cat.label}</td></tr>`;
+      cat.rows.forEach(r=>{
+        html += `<tr><td>${r.label}</td><td class="amt">${r.value<0?"("+fmt(-r.value)+")":fmt(r.value)}</td></tr>`;
+      });
+      html += `<tr class="${cat.subtotal.total?"total-row":"subtotal-row"}"><td>${cat.subtotal.label}</td><td class="amt">${cat.subtotal.value<0?"("+fmt(-cat.subtotal.value)+")":fmt(cat.subtotal.value)}</td></tr>`;
+    });
+    isBody.innerHTML = html;
+  }
+  const expl = document.getElementById("niif18ExplanationBox");
+  if(expl){
+    expl.innerHTML = state.fsMode==="NIIF18"
+      ? `<strong>NIIF 18 (BA VEN-NIF 8 · vigente 2027):</strong> clasifica ingresos y gastos en 5 categorías y exige subtotales de Resultado Operativo y Resultado antes de Financiación e ISLR.`
+      : `<strong>NIC 1:</strong> presentaba gastos por naturaleza o función, sin categorías obligatorias. Reemplazada por NIIF 18 desde 01/01/2027.`;
+  }
+  const bsBody = document.getElementById("balanceSheetBody");
+  if(bsBody){
+    const fmtRow = x => `<tr><td>${x.code} · ${x.name}</td><td class="amt">${fmt(x.value)}</td></tr>`;
+    let html = `<tr class="cat-row"><td colspan="2">ACTIVO</td></tr>`;
+    html += bs.activo.map(fmtRow).join("");
+    html += `<tr class="subtotal-row"><td>Total Activo</td><td class="amt">${fmt(bs.totalActivo)}</td></tr>`;
+    html += `<tr class="cat-row"><td colspan="2">PASIVO</td></tr>`;
+    html += bs.pasivo.map(fmtRow).join("");
+    html += `<tr class="subtotal-row"><td>Total Pasivo</td><td class="amt">${fmt(bs.totalPasivo)}</td></tr>`;
+    html += `<tr class="cat-row"><td colspan="2">PATRIMONIO</td></tr>`;
+    html += bs.patrimonio.map(fmtRow).join("");
+    html += `<tr class="subtotal-row"><td>Total Patrimonio</td><td class="amt">${fmt(bs.totalPatrimonio)}</td></tr>`;
+    html += `<tr class="total-row"><td>Total Pasivo + Patrimonio</td><td class="amt">${fmt(bs.totalPasivoPatrimonio)}</td></tr>`;
+    bsBody.innerHTML = html;
+  }
+  const ind = document.getElementById("fsBalanceIndicator");
+  if(ind){
+    ind.textContent = bs.cuadra ? "✓ Ecuación Patrimonial Cuadrada" : "⚠ Descuadre";
+    ind.style.background = bs.cuadra?"#f0fdf4":"#fef2f2";
+    ind.style.borderColor = bs.cuadra?"#22c55e":"#ef4444";
+    ind.style.color = bs.cuadra?"#166534":"#991b1b";
+  }
+  const eqBody = document.getElementById("equityStatementBody");
+  if(eqBody){
+    eqBody.innerHTML = `
+      <tr class="cat-row"><td colspan="2">Capital Social</td></tr>
+      <tr><td>Saldo al inicio</td><td class="amt">${fmt(eq.capital)}</td></tr>
+      <tr class="cat-row"><td colspan="2">Reserva Legal</td></tr>
+      <tr><td>Saldo al inicio</td><td class="amt">${fmt(eq.reserva)}</td></tr>
+      <tr class="cat-row"><td colspan="2">Resultado del Ejercicio</td></tr>
+      <tr><td>Utilidad / (Pérdida)</td><td class="amt">${fmt(eq.resultado)}</td></tr>
+      <tr class="total-row"><td>Total Patrimonio Neto</td><td class="amt">${fmt(eq.total)}</td></tr>
+    `;
+  }
+  const cfBody = document.getElementById("cashFlowBody");
+  if(cfBody){
+    cfBody.innerHTML = `
+      <tr class="cat-row"><td colspan="2">Actividades de Operación</td></tr>
+      <tr><td>Efectivo neto</td><td class="amt">${fmt(cf.operacion)}</td></tr>
+      <tr class="cat-row"><td colspan="2">Actividades de Inversión</td></tr>
+      <tr><td>Efectivo neto</td><td class="amt">${fmt(cf.inversion)}</td></tr>
+      <tr class="cat-row"><td colspan="2">Actividades de Financiación</td></tr>
+      <tr><td>Efectivo neto</td><td class="amt">${fmt(cf.financiacion)}</td></tr>
+      <tr class="subtotal-row"><td>Variación neta</td><td class="amt">${fmt(cf.variacionNeta)}</td></tr>
+      <tr><td>Efectivo al inicio</td><td class="amt">${fmt(cf.saldoInicial)}</td></tr>
+      <tr class="total-row"><td>Efectivo al final</td><td class="amt">${fmt(cf.saldoFinal)}</td></tr>
+    `;
+  }
+}
+
+function renderInflation(){
+  const company = getActiveCompany();
+  const sym = currencySymbol(company);
+  const calc = computeInflationAdjustment(company);
+  const kpi = document.getElementById("inflationKpiStrip");
+  if(kpi) kpi.innerHTML = `
+    <div class="kpi-card"><span>Factor INPC</span><strong>${calc.factor.toFixed(4)}</strong></div>
+    <div class="kpi-card"><span>Ajuste No Monetario</span><strong>${sym} ${fmt(calc.totalAjusteNoMon)}</strong></div>
+    <div class="kpi-card"><span>REME Monetario</span><strong>${sym} ${fmt(calc.remeMonetario)}</strong></div>
+    <div class="kpi-card"><span>REME Neto</span><strong>${sym} ${fmt(calc.remeNeto)}</strong></div>
+  `;
+  const tbody = document.getElementById("inflationTableBody");
+  if(tbody) tbody.innerHTML = calc.rows.map(r=>`<tr>
+    <td>${r.code} · ${r.label}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${sym} ${fmt(r.hist)}</td>
+    <td style="text-align:right">${r.factor.toFixed(4)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${sym} ${fmt(r.reexp)}</td>
+    <td style="text-align:right;font-family:var(--f-mono)">${sym} ${fmt(r.ajuste)}</td>
+  </tr>`).join("");
+  const preview = document.getElementById("inflationEntryPreview");
+  if(preview){
+    let lines = [];
+    calc.rows.forEach(r=>{
+      if(Math.abs(r.ajuste)>=0.01){
+        lines.push(`${r.code} ${r.label.padEnd(35,".")} ${r.ajuste>0?"DEBE":"HABER"}  ${sym} ${fmt(Math.abs(r.ajuste))}`);
+      }
+    });
+    if(Math.abs(calc.remeNeto)>=0.01){
+      lines.push(`5.5.01.01 REME${" ".repeat(28)} ${calc.remeNeto>0?"HABER":"DEBE"}  ${sym} ${fmt(Math.abs(calc.remeNeto))}`);
+    }
+    preview.textContent = lines.join("\n") || "(Sin ajuste significativo)";
+  }
+}
+
+function renderCOA(){
+  const body = document.getElementById("coaTableBody");
+  if(!body) return;
+  const company = getActiveCompany();
+  const q = state.coaQuery.toLowerCase();
+  const filtered = company.coa.filter(a=>{
+    const matchR = state.coaRubro==="ALL" || a.rubro===state.coaRubro;
+    const matchQ = !q || a.code.toLowerCase().includes(q) ||
+      a.name.toLowerCase().includes(q) || (a.usage||"").toLowerCase().includes(q);
+    return matchR && matchQ;
+  });
+  body.innerHTML = filtered.map(a=>`<tr>
+    <td class="code-cell">${a.code}</td>
+    <td>${a.name}</td>
+    <td>${a.rubro}</td>
+    <td><span class="badge-nat ${a.nature==="Deudora"?"nat-deudora":"nat-acreedora"}">${a.nature}</span></td>
+    <td>${a.usage||""}</td>
+    <td style="text-align:center">
+      <button type="button" class="btn-edit btn-mini" data-edit-acc="${a.code}">✏️</button>
+      <button type="button" class="btn-del btn-mini" data-del-acc="${a.code}">🗑️</button>
+    </td>
+  </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748b">Sin resultados</td></tr>`;
+  document.getElementById("coaMatchCount").textContent = `${filtered.length} cuentas`;
+  body.querySelectorAll("[data-edit-acc]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const code = btn.getAttribute("data-edit-acc");
+      const acc = company.coa.find(a=>a.code===code);
+      if(acc) openAccountModal(acc);
+    });
+  });
+  body.querySelectorAll("[data-del-acc]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const code = btn.getAttribute("data-del-acc");
+      const hasMov = company.journalEntries.some(e=>(e.lines||[]).some(l=>l.code===code));
+      if(hasMov){ notify("No se puede eliminar: la cuenta tiene movimientos.", true); return; }
+      if(confirm("¿Eliminar esta cuenta del plan?")){
+        company.coa = company.coa.filter(a=>a.code!==code);
+        saveSuiteToStorage();
+        renderCOA();
+        notify("Cuenta eliminada.");
+      }
+    });
+  });
+}
+
+function renderLaws(){
+  const cont = document.getElementById("lawCardsGrid");
+  if(!cont) return;
+  const q = state.lawQuery.toLowerCase();
+  const filtered = LEGAL_COMPENDIUM.filter(l=>{
+    const matchC = state.lawCat==="ALL" || l.category===state.lawCat;
+    const matchQ = !q || l.title.toLowerCase().includes(q) ||
+      l.concept.toLowerCase().includes(q) || l.ref.toLowerCase().includes(q) ||
+      l.badge.toLowerCase().includes(q);
+    return matchC && matchQ;
+  });
+  cont.innerHTML = filtered.map(l=>`
+    <div class="law-card">
+      <div class="law-card-top">
+        <span class="law-badge">${l.badge}</span>
+        <span class="law-ref">${l.ref}</span>
+      </div>
+      <h4 class="law-title">${l.title}</h4>
+      <p class="law-concept">${l.concept}</p>
+      <div class="law-where">${l.where}</div>
+    </div>
+  `).join("") || `<p style="text-align:center;color:#64748b;padding:20px">Sin resultados</p>`;
+  document.getElementById("lawMatchCount").textContent = `${filtered.length} normas`;
+}
+
+function renderChecklist(){
+  const grid = document.getElementById("checklistGrid");
+  if(!grid) return;
+  const company = getActiveCompany();
+  const checked = new Set(company.checkedStages||[]);
+  grid.innerHTML = STATIONS.map(s=>{
+    const m = getPhaseMeta(s.phase);
+    const done = checked.has(s.id);
+    return `<div class="op-check-item ${done?"done":""}">
+      <div class="op-check-head">
+        <input type="checkbox" data-check="${s.id}" ${done?"checked":""}/>
+        <div>
+          <span class="op-check-phase" style="color:${m.color}">${m.label}</span>
+          <h4 class="op-check-title">${s.id}. ${s.title}</h4>
+          <p class="op-check-desc">${s.subtitle}</p>
+        </div>
+      </div>
+      <div class="op-check-foot">
+        <button type="button" class="btn-open-stage" data-open="${s.id}">Abrir ficha →</button>
+      </div>
+    </div>`;
+  }).join("");
+  grid.querySelectorAll("[data-check]").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const id = Number(cb.getAttribute("data-check"));
+      if(cb.checked) company.checkedStages = [...new Set([...(company.checkedStages||[]), id])];
+      else company.checkedStages = (company.checkedStages||[]).filter(x=>x!==id);
+      saveSuiteToStorage();
+      renderChecklist();
+    });
+  });
+  grid.querySelectorAll("[data-open]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.selectedStageId = Number(btn.getAttribute("data-open"));
+      switchTab("MAP");
+    });
+  });
+  document.getElementById("checkCounterBadge").textContent = `${checked.size} de 10 verificadas`;
+}
+
+function renderNotes(){
+  const company = getActiveCompany();
+  const cont = document.getElementById("notesContainer");
+  if(!cont) return;
+  cont.innerHTML = NIIF18_NOTE_TEMPLATES.map(t=>`
+    <div class="note-card">
+      <h4>${t.title}</h4>
+      <textarea data-note="${t.id}" rows="3">${company.notes?.[t.id] || t.body}</textarea>
+      <div class="note-actions">
+        <button type="button" class="btn-reset-entries" data-reset-note="${t.id}">↺ Plantilla</button>
+      </div>
+    </div>
+  `).join("");
+  cont.querySelectorAll("[data-note]").forEach(ta=>{
+    ta.addEventListener("input", ()=>{
+      const id = ta.getAttribute("data-note");
+      if(!company.notes) company.notes = {};
+      company.notes[id] = ta.value;
+      saveSuiteToStorage();
+    });
+  });
+  cont.querySelectorAll("[data-reset-note]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.getAttribute("data-reset-note");
+      const tpl = NIIF18_NOTE_TEMPLATES.find(x=>x.id===id);
+      if(!company.notes) company.notes = {};
+      company.notes[id] = tpl.body;
+      saveSuiteToStorage();
+      renderNotes();
+      notify("Plantilla restaurada.");
+    });
+  });
+}
+
+function populateManualAccountSelects(){
+  const company = getActiveCompany();
+  const dSel = document.getElementById("manDebitAcc");
+  const cSel = document.getElementById("manCreditAcc");
+  if(!dSel||!cSel) return;
+  const opts = company.coa.map(a=>`<option value="${a.code}">${a.code} · ${a.name}</option>`).join("");
+  dSel.innerHTML = opts;
+  cSel.innerHTML = opts;
+  dSel.value = "5.2.01.02";
+  cSel.value = "1.1.01.02";
+}
+
+function renderAll(){
+  renderCompanyBar();
+  renderSvgPaths();
+  renderSvgNodes();
+  renderQuickButtons();
+  renderDetailPanel(state.selectedStageId);
+  renderInvoiceLines();
+  renderGeneralJournal();
+  renderLedgerFilter();
+  renderAnalyticalLedger();
+  renderSeniat();
+  renderKardex();
+  renderStatements();
+  renderInflation();
+  renderCOA();
+  renderLaws();
+  renderChecklist();
+  renderNotes();
+  populateManualAccountSelects();
+}
+
+/* ============================================================
+   FASE 5 · EXPORTACIÓN CSV, PDF E IMPRESIÓN
+   ============================================================ */
+function exportCSV(filename, headers, rows){
+  const esc = v => {
+    const s = String(v??"").replace(/"/g,'""');
+    return /[;"\n]/.test(s) ? `"${s}"` : s;
+  };
+  const bom = "\uFEFF";
+  const headerLine = headers.map(esc).join(";");
+  const bodyLines = rows.map(r=>r.map(esc).join(";")).join("\n");
+  const csv = bom + headerLine + "\n" + bodyLines;
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  notify("CSV exportado: " + filename);
+}
+
+function buildCompanyHeader(){
+  const c = getActiveCompany();
+  const sym = currencySymbol(c);
+  return `
+    <h1>${c.name}</h1>
+    <div class="doc-meta">RIF: ${c.rif} · ${c.vatType==="ESPECIAL"?"Sujeto Pasivo Especial":"Contribuyente Ordinario"} · Período: Noviembre 2026 · Moneda: ${sym==="Bs."?"Bolívares (Bs.)":"USD referencial (Tasa BCV: "+c.bcvRate+" Bs/USD)"}</div>
+  `;
+}
+function buildPrintDoc(title, html){
+  return `<div class="print-doc">${buildCompanyHeader()}<h2>${title}</h2>${html}
+    <div class="sign"><div>Preparado por<br>Contador</div><div>Aprobado por<br>Gerente General</div></div></div>`;
+}
+function printDocument(html){
+  const area = document.getElementById("printArea");
+  area.innerHTML = html;
+  document.body.classList.add("printing-doc");
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>{ document.body.classList.remove("printing-doc"); area.innerHTML=""; }, 600);
+  }, 50);
+}
+
+function exportDiarioCSV(){
+  const c = getActiveCompany();
+  const headers = ["Asiento","Fecha","Código","Cuenta","Glosa","Debe","Haber"];
+  const rows = [];
+  [...c.journalEntries].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{
+    (e.lines||[]).forEach(l=>{
+      rows.push([e.number||e.id, e.date, l.code, l.name, e.desc, l.debit||0, l.credit||0]);
+    });
+  });
+  exportCSV(`Diario_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function exportMayorCSV(){
+  const c = getActiveCompany();
+  const L = computeLedger(c);
+  const headers = ["Código","Cuenta","Fecha","Ref","Descripción","Debe","Haber","Saldo Acumulado"];
+  const rows = [];
+  Object.values(L).forEach(a=>{
+    a.movements.forEach(m=>{
+      rows.push([a.code, a.name, m.date, m.ref, m.desc, m.debit, m.credit, m.running]);
+    });
+    rows.push([a.code, a.name, "", "", "SALDO FINAL", "", "", a.balance]);
+  });
+  exportCSV(`Mayor_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function exportVentasCSV(){
+  const c = getActiveCompany();
+  const sales = computeSalesBook(c);
+  const headers = ["Fecha","RIF","Razón Social","Factura","Control","Total c/IVA","Base","Débito Fiscal","IVA Retenido"];
+  const rows = sales.map(x=>[x.date,x.rif,x.name,x.invoice,x.control,x.total,x.base,x.vat,x.retIva]);
+  exportCSV(`LibroVentas_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function exportComprasCSV(){
+  const c = getActiveCompany();
+  const purch = computePurchaseBook(c);
+  const headers = ["Fecha","RIF","Razón Social","Factura","Control","Total c/IVA","Base","Crédito Fiscal","Ret. IVA/Mun."];
+  const rows = purch.map(x=>[x.date,x.rif,x.name,x.invoice,x.control,x.total,x.base,x.vat,x.retTotal]);
+  exportCSV(`LibroCompras_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function exportKardexCSV(){
+  const c = getActiveCompany();
+  const headers = ["Producto","Código","Fecha","Doc","Detalle","Entrada","Salida","Saldo Und","Costo Prom","Saldo Valorado"];
+  const rows = [];
+  Object.values(c.kardex||{}).forEach(prod=>{
+    prod.moves.forEach(m=>{
+      rows.push([prod.name, prod.code, m.date, m.doc, m.detail, m.inQty, m.outQty, m.balQty, m.avgCost, m.balVal]);
+    });
+  });
+  exportCSV(`Kardex_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function exportFSCSV(){
+  const c = getActiveCompany();
+  const is = computeIncomeStatement(c, state.fsMode);
+  const headers = ["Categoría","Concepto","Monto"];
+  const rows = [];
+  is.categorias.forEach(cat=>{
+    rows.push([cat.label,"",""]);
+    cat.rows.forEach(r=>rows.push(["",r.label,r.value]));
+    rows.push(["",cat.subtotal.label,cat.subtotal.value]);
+  });
+  exportCSV(`EEFF_${c.rif}_${new Date().toISOString().slice(0,10)}.csv`, headers, rows);
+}
+
+function printDiario(){
+  const c = getActiveCompany();
+  const sym = currencySymbol(c);
+  let rows = "";
+  [...c.journalEntries].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{
+    (e.lines||[]).forEach((l,idx)=>{
+      rows += `<tr><td>${idx===0?e.date:""}</td><td>${idx===0?e.number||e.id:""}</td>
+        <td>${l.code}</td><td>${l.name}${idx===0?`<br><small>${e.desc}</small>`:""}</td>
+        <td class="amt">${l.debit?fmt(l.debit):""}</td><td class="amt">${l.credit?fmt(l.credit):""}</td></tr>`;
+    });
+  });
+  const tD = c.journalEntries.reduce((s,e)=>s+(e.lines||[]).reduce((x,l)=>x+(Number(l.debit)||0),0),0);
+  const tC = c.journalEntries.reduce((s,e)=>s+(e.lines||[]).reduce((x,l)=>x+(Number(l.credit)||0),0),0);
+  printDocument(buildPrintDoc("Libro Diario General", `
+    <table><thead><tr><th>Fecha</th><th>Asiento</th><th>Código</th><th>Cuenta / Glosa</th>
+      <th style="text-align:right">Debe (${sym})</th><th style="text-align:right">Haber (${sym})</th></tr></thead>
+    <tbody>${rows}<tr><td colspan="4" style="font-weight:bold;background:#eee">TOTALES</td>
+      <td class="amt" style="font-weight:bold">${fmt(tD)}</td>
+      <td class="amt" style="font-weight:bold">${fmt(tC)}</td></tr></tbody></table>
+  `));
+}
+
+function printMayor(){
+  const c = getActiveCompany();
+  const sym = currencySymbol(c);
+  const L = computeLedger(c);
+  let sections = "";
+  Object.values(L).forEach(a=>{
+    let rows = a.movements.map(m=>`<tr><td>${m.date}</td><td>${m.desc}</td>
+      <td class="amt">${m.debit?fmt(m.debit):""}</td><td class="amt">${m.credit?fmt(m.credit):""}</td>
+      <td class="amt">${fmt(m.running)}</td></tr>`).join("");
+    sections += `<h3 style="font-size:11pt;margin:4mm 0 1mm">${a.code} · ${a.name}</h3>
+      <table><thead><tr><th>Fecha</th><th>Descripción</th>
+        <th style="text-align:right">Debe (${sym})</th><th style="text-align:right">Haber (${sym})</th>
+        <th style="text-align:right">Saldo</th></tr></thead>
+      <tbody>${rows}<tr><td colspan="4" style="font-weight:bold">Saldo Final</td>
+        <td class="amt" style="font-weight:bold">${fmt(a.balance)}</td></tr></tbody></table>`;
+  });
+  printDocument(buildPrintDoc("Libro Mayor General", sections));
+}
+
+function printSeniat(){
+  const c = getActiveCompany();
+  const sym = currencySymbol(c);
+  const sales = computeSalesBook(c);
+  const purch = computePurchaseBook(c);
+  const sR = sales.map(x=>`<tr><td>${x.date}</td><td>${x.rif}</td><td>${x.name}</td>
+    <td>${x.invoice}</td><td>${x.control}</td>
+    <td class="amt">${fmt(x.total)}</td><td class="amt">${fmt(x.base)}</td>
+    <td class="amt">${fmt(x.vat)}</td><td class="amt">${fmt(x.retIva)}</td></tr>`).join("");
+  const pR = purch.map(x=>`<tr><td>${x.date}</td><td>${x.rif}</td><td>${x.name}</td>
+    <td>${x.invoice}</td><td>${x.control}</td>
+    <td class="amt">${fmt(x.total)}</td><td class="amt">${fmt(x.base)}</td>
+    <td class="amt">${fmt(x.vat)}</td><td class="amt">${fmt(x.retTotal)}</td></tr>`).join("");
+  printDocument(buildPrintDoc("Libros de Compra y Venta (SENIAT)", `
+    <h3 style="font-size:11pt">Libro de Ventas (Art. 76 Reglamento Ley IVA)</h3>
+    <table><thead><tr><th>Fecha</th><th>RIF</th><th>Razón Social</th><th>Factura</th><th>Control</th>
+      <th style="text-align:right">Total c/IVA (${sym})</th><th style="text-align:right">Base</th>
+      <th style="text-align:right">Débito Fiscal</th><th style="text-align:right">IVA Ret.</th></tr></thead>
+    <tbody>${sR}</tbody></table>
+    <h3 style="font-size:11pt;margin-top:6mm">Libro de Compras (Art. 75 Reglamento Ley IVA)</h3>
+    <table><thead><tr><th>Fecha</th><th>RIF</th><th>Razón Social</th><th>Factura</th><th>Control</th>
+      <th style="text-align:right">Total c/IVA (${sym})</th><th style="text-align:right">Base</th>
+      <th style="text-align:right">Crédito Fiscal</th><th style="text-align:right">Ret. IVA/Mun.</th></tr></thead>
+    <tbody>${pR}</tbody></table>
+  `));
+}
+
+function printKardex(){
+  const c = getActiveCompany();
+  const sym = currencySymbol(c);
+  let rows = "";
+  Object.values(c.kardex||{}).forEach(prod=>{
+    rows += `<tr><td colspan="8" style="background:#eee;font-weight:bold">📦 ${prod.name}</td></tr>`;
+    prod.moves.forEach(m=>{
+      rows += `<tr><td>${m.date}</td><td>${m.doc}</td><td>${m.detail}</td>
+        <td class="amt">${m.inQty?fmtInt(m.inQty):""}</td>
+        <td class="amt">${m.outQty?fmtInt(m.outQty):""}</td>
+        <td class="amt">${fmtInt(m.balQty)}</td>
+        <td class="amt">${fmt(m.avgCost)}</td>
+        <td class="amt">${fmt(m.balVal)}</td></tr>`;
+    });
+  });
+  printDocument(buildPrintDoc("Kardex de Inventario (NIC 2)", `
+    <table><thead><tr><th>Fecha</th><th>Doc.</th><th>Detalle</th>
+      <th style="text-align:right">Entrada</th><th style="text-align:right">Salida</th>
+      <th style="text-align:right">Saldo Und.</th><th style="text-align:right">Costo Prom. (${sym})</th>
+      <th style="text-align:right">Saldo Valorado</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+  `));
+}
+
+function printFS(){
+  const c = getActiveCompany();
+  const is = computeIncomeStatement(c, state.fsMode);
+  const bs = computeBalanceSheet(c);
+  const cf = computeCashFlow(c);
+  const sym = currencySymbol(c);
+  let isH = `<table><thead><tr><th>Concepto</th><th style="text-align:right">Monto (${sym})</th></tr></thead><tbody>`;
+  is.categorias.forEach(cat=>{
+    isH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">${cat.label}</td></tr>`;
+    cat.rows.forEach(r=>{
+      isH += `<tr><td>${r.label}</td><td class="amt">${r.value<0?"("+fmt(-r.value)+")":fmt(r.value)}</td></tr>`;
+    });
+    isH += `<tr><td style="font-weight:bold">${cat.subtotal.label}</td><td class="amt" style="font-weight:bold">${cat.subtotal.value<0?"("+fmt(-cat.subtotal.value)+")":fmt(cat.subtotal.value)}</td></tr>`;
+  });
+  isH += `</tbody></table>`;
+  let bsH = `<table><thead><tr><th>Concepto</th><th style="text-align:right">Monto (${sym})</th></tr></thead><tbody>`;
+  bsH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">ACTIVO</td></tr>`;
+  bs.activo.forEach(a=>bsH+=`<tr><td>${a.code} · ${a.name}</td><td class="amt">${fmt(a.value)}</td></tr>`);
+  bsH += `<tr><td style="font-weight:bold">Total Activo</td><td class="amt" style="font-weight:bold">${fmt(bs.totalActivo)}</td></tr>`;
+  bsH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">PASIVO Y PATRIMONIO</td></tr>`;
+  bs.pasivo.forEach(a=>bsH+=`<tr><td>${a.code} · ${a.name}</td><td class="amt">${fmt(a.value)}</td></tr>`);
+  bsH += `<tr><td style="font-weight:bold">Total Pasivo</td><td class="amt" style="font-weight:bold">${fmt(bs.totalPasivo)}</td></tr>`;
+  bs.patrimonio.forEach(a=>bsH+=`<tr><td>${a.code} · ${a.name}</td><td class="amt">${fmt(a.value)}</td></tr>`);
+  bsH += `<tr><td style="font-weight:bold">Total Patrimonio</td><td class="amt" style="font-weight:bold">${fmt(bs.totalPatrimonio)}</td></tr>`;
+  bsH += `<tr><td style="font-weight:bold">Total Pasivo + Patrimonio</td><td class="amt" style="font-weight:bold">${fmt(bs.totalPasivoPatrimonio)}</td></tr>`;
+  bsH += `</tbody></table>`;
+  let cfH = `<table><thead><tr><th>Concepto</th><th style="text-align:right">Monto (${sym})</th></tr></thead><tbody>`;
+  cfH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">Operación</td></tr><tr><td>Efectivo neto</td><td class="amt">${fmt(cf.operacion)}</td></tr>`;
+  cfH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">Inversión</td></tr><tr><td>Efectivo neto</td><td class="amt">${fmt(cf.inversion)}</td></tr>`;
+  cfH += `<tr><td colspan="2" style="background:#eee;font-weight:bold">Financiación</td></tr><tr><td>Efectivo neto</td><td class="amt">${fmt(cf.financiacion)}</td></tr>`;
+  cfH += `<tr><td style="font-weight:bold">Variación neta</td><td class="amt" style="font-weight:bold">${fmt(cf.variacionNeta)}</td></tr>`;
+  cfH += `<tr><td>Efectivo al inicio</td><td class="amt">${fmt(cf.saldoInicial)}</td></tr>`;
+  cfH += `<tr><td style="font-weight:bold">Efectivo al final</td><td class="amt" style="font-weight:bold">${fmt(cf.saldoFinal)}</td></tr>`;
+  cfH += `</tbody></table>`;
+  const notesH = NIIF18_NOTE_TEMPLATES.map(t=>
+    `<div style="font-size:9.5pt;line-height:1.35;margin-bottom:3mm"><strong>${t.title}</strong><p>${c.notes?.[t.id] || t.body}</p></div>`
+  ).join("");
+  printDocument(
+    buildPrintDoc("1. Estado de Resultados", isH) +
+    buildPrintDoc("2. Estado de Situación Financiera", bsH) +
+    buildPrintDoc("3. Estado de Flujos de Efectivo", cfH) +
+    buildPrintDoc("4. Notas Revelatorias", notesH)
+  );
+}
+
+function printNotes(){
+  const c = getActiveCompany();
+  printDocument(buildPrintDoc("Notas Revelatorias a los EE.FF.",
+    NIIF18_NOTE_TEMPLATES.map(t=>
+      `<div style="font-size:9.5pt;line-height:1.35;margin-bottom:3mm"><strong>${t.title}</strong><p>${c.notes?.[t.id] || t.body}</p></div>`
+    ).join("")
+  ));
+}
+
+function renderDossier(){
+  const c = getActiveCompany();
+  const target = document.getElementById("dossierTargetSelect").value;
+  const is = computeIncomeStatement(c, "NIIF18");
+  const bs = computeBalanceSheet(c);
+  const sym = currencySymbol(c);
+  const targetLabel = target==="BANCO"?"Institución Bancaria / Solicitud de Crédito":
+    target==="SENIAT"?"SENIAT / Fiscalización Tributaria":"Registro Mercantil / Asamblea de Accionistas";
+  const area = document.getElementById("dossierPrintableArea");
+  if(!area) return;
+  area.innerHTML = `
+    <div class="dossier-letterhead">
+      <div>
+        <h2>${c.name}</h2>
+        <div style="font-size:.82rem;color:#334155">RIF: ${c.rif} · ${c.vatType==="ESPECIAL"?"Sujeto Pasivo Especial":"Contribuyente Ordinario"}</div>
+      </div>
+      <div class="dossier-meta-right">
+        <strong>Dossier Corporativo</strong><br>
+        Destinatario: ${targetLabel}<br>
+        Fecha de emisión: ${new Date().toLocaleDateString("es-VE")}<br>
+        Moneda: ${sym==="Bs."?"Bs.":"USD referencial"}
+      </div>
+    </div>
+    <div class="dossier-section-title">1. Estado de Resultados (NIIF 18)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+      <thead><tr><th style="border:1px solid #888;padding:4px 6px;text-align:left">Concepto</th><th style="border:1px solid #888;padding:4px 6px;text-align:right">Monto (${sym})</th></tr></thead>
+      <tbody>
+        ${is.categorias.map(cat=>`
+          <tr><td colspan="2" style="border:1px solid #888;padding:4px 6px;background:#eee;font-weight:bold">${cat.label}</td></tr>
+          ${cat.rows.map(r=>`<tr><td style="border:1px solid #888;padding:4px 6px">${r.label}</td><td style="border:1px solid #888;padding:4px 6px;text-align:right">${r.value<0?"("+fmt(-r.value)+")":fmt(r.value)}</td></tr>`).join("")}
+          <tr><td style="border:1px solid #888;padding:4px 6px;font-weight:bold">${cat.subtotal.label}</td><td style="border:1px solid #888;padding:4px 6px;text-align:right;font-weight:bold">${cat.subtotal.value<0?"("+fmt(-cat.subtotal.value)+")":fmt(cat.subtotal.value)}</td></tr>
+        `).join("")}
+      </tbody>
+    </table>
+    <div class="dossier-section-title">2. Estado de Situación Financiera</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+      <thead><tr><th style="border:1px solid #888;padding:4px 6px;text-align:left">Concepto</th><th style="border:1px solid #888;padding:4px 6px;text-align:right">Monto (${sym})</th></tr></thead>
+      <tbody>
+        <tr><td colspan="2" style="border:1px solid #888;padding:4px 6px;background:#eee;font-weight:bold">ACTIVO</td></tr>
+        ${bs.activo.map(a=>`<tr><td style="border:1px solid #888;padding:4px 6px">${a.code} · ${a.name}</td><td style="border:1px solid #888;padding:4px 6px;text-align:right">${fmt(a.value)}</td></tr>`).join("")}
+        <tr><td style="border:1px solid #888;padding:4px 6px;font-weight:bold">Total Activo</td><td style="border:1px solid #888;padding:4px 6px;text-align:right;font-weight:bold">${fmt(bs.totalActivo)}</td></tr>
+        <tr><td colspan="2" style="border:1px solid #888;padding:4px 6px;background:#eee;font-weight:bold">PASIVO Y PATRIMONIO</td></tr>
+        ${bs.pasivo.map(a=>`<tr><td style="border:1px solid #888;padding:4px 6px">${a.code} · ${a.name}</td><td style="border:1px solid #888;padding:4px 6px;text-align:right">${fmt(a.value)}</td></tr>`).join("")}
+        ${bs.patrimonio.map(a=>`<tr><td style="border:1px solid #888;padding:4px 6px">${a.code} · ${a.name}</td><td style="border:1px solid #888;padding:4px 6px;text-align:right">${fmt(a.value)}</td></tr>`).join("")}
+        <tr><td style="border:1px solid #888;padding:4px 6px;font-weight:bold">Total Pasivo + Patrimonio</td><td style="border:1px solid #888;padding:4px 6px;text-align:right;font-weight:bold">${fmt(bs.totalPasivoPatrimonio)}</td></tr>
+      </tbody>
+    </table>
+    <div class="dossier-section-title">3. Notas y Certificación</div>
+    <p style="font-size:.82rem;line-height:1.5">
+      ${target==="BANCO"?"El suscrito Contador Público certifica que los presentes Estados Financieros reflejan razonablemente la situación financiera de la empresa al cierre del período, preparados bajo VEN-NIF y NIIF 18, para fines de evaluación crediticia.":
+        target==="SENIAT"?"Documento preparado para fines de fiscalización tributaria, conforme a los Arts. 75 y 76 del Reglamento de la Ley de IVA y Art. 90 de la Ley de ISLR.":
+        "Documento preparado para presentación ante la Asamblea de Accionistas, conforme al Art. 304 del Código de Comercio."}
+    </p>
+    <div class="dossier-signatures">
+      <div><div class="sig-line">Contador Público Colegiado<br>CPC N.º ______</div></div>
+      <div><div class="sig-line">Gerente General / Representante Legal</div></div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   FASE 6 · INTERACCIÓN
+   ============================================================ */
+function switchTab(tab){
+  state.activeTab = tab;
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
+    b.classList.toggle("active", b.getAttribute("data-tab")===tab);
+  });
+  const views = {MAP:"viewMAP",ERP:"viewERP",FS:"viewFS",INFL:"viewINFL",LAWS:"viewLAWS",COA:"viewCOA",CHECK:"viewCHECK",NOTES:"viewNOTES"};
+  Object.values(views).forEach(id=>document.getElementById(id)?.classList.remove("active"));
+  document.getElementById(views[tab])?.classList.add("active");
+  // Cerrar sidebar en mobile
+  if(window.innerWidth<980) document.getElementById("sidebar").classList.remove("open");
+}
+
+function openAccountModal(account){
+  state.editingAccountCode = account ? account.code : null;
+  document.getElementById("accountModalTitle").textContent = account?"✏️ Editar Cuenta":"📒 Nueva Cuenta";
+  document.getElementById("accCode").value = account?account.code:"";
+  document.getElementById("accName").value = account?account.name:"";
+  document.getElementById("accRubro").value = account?account.rubro:"Activo";
+  document.getElementById("accNature").value = account?account.nature:"Deudora";
+  document.getElementById("accUsage").value = account?(account.usage||""):"";
+  document.getElementById("accCode").disabled = !!account;
+  document.getElementById("accountModal").classList.add("open");
+}
+
+function setupEventListeners(){
+  // Tabs
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(btn=>{
+    btn.addEventListener("click", ()=> switchTab(btn.getAttribute("data-tab")));
+  });
+  // Hamburguesa
+  document.getElementById("hamburgerBtn").addEventListener("click", ()=>{
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+  // Sub-tabs ERP
+  document.querySelectorAll(".btn-subtab").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const t = btn.getAttribute("data-erptab");
+      state.erpSubTab = t;
+      document.querySelectorAll(".btn-subtab").forEach(b=>b.classList.toggle("active", b===btn));
+      document.querySelectorAll(".erp-pane").forEach(p=>p.classList.remove("active"));
+      document.getElementById("erpPane"+t)?.classList.add("active");
+    });
+  });
+  // Empresa
+  document.getElementById("companySelector").addEventListener("change", e=>{
+    state.activeCompanyId = e.target.value;
+    saveSuiteToStorage();
+    renderAll();
+    notify("Empresa activa: " + getActiveCompany().name);
+  });
+  document.getElementById("openNewCompanyBtn").addEventListener("click", ()=>{
+    document.getElementById("newCompanyModal").classList.add("open");
+  });
+  document.getElementById("cancelNewCompanyBtn").addEventListener("click", ()=>{
+    document.getElementById("newCompanyModal").classList.remove("open");
+  });
+  document.getElementById("saveNewCompanyBtn").addEventListener("click", ()=>{
+    const name = document.getElementById("newCompName").value.trim();
+    const rif = document.getElementById("newCompRif").value.trim();
+    if(!name||!rif){ notify("Completa razón social y RIF", true); return; }
+    const id = "EMP-" + (state.companies.length+1) + "-" + Date.now().toString(36);
+    const newCo = createCompanyDataset(
+      id, name, rif,
+      document.getElementById("newCompVatType").value,
+      parseNum(document.getElementById("newCompMunRate").value),
+      parseNum(document.getElementById("newCompCap").value),
+      parseNum(document.getElementById("newCompInitUnits").value),
+      document.getElementById("newCompCurrency").value,
+      parseNum(document.getElementById("newCompRate").value)
+    );
+    state.companies.push(newCo);
+    state.activeCompanyId = id;
+    saveSuiteToStorage();
+    document.getElementById("newCompanyModal").classList.remove("open");
+    renderAll();
+    notify("Empresa creada: " + name);
+  });
+  // Stage nav
+  document.getElementById("prevStageBtn").addEventListener("click", ()=>{
+    if(state.selectedStageId>1){
+      state.selectedStageId--;
+      renderDetailPanel(state.selectedStageId);
+      renderSvgNodes();
+      renderQuickButtons();
+    }
+  });
+  document.getElementById("nextStageBtn").addEventListener("click", ()=>{
+    if(state.selectedStageId<10){
+      state.selectedStageId++;
+      renderDetailPanel(state.selectedStageId);
+      renderSvgNodes();
+      renderQuickButtons();
+    }
+  });
+  // Factura
+  ["docOpType","docPartySpecial"].forEach(id=>{
+    document.getElementById(id)?.addEventListener("change", updateRetentionAdvice);
+  });
+  document.getElementById("addInvoiceLineBtn").addEventListener("click", ()=>{
+    state.invoiceLines.push({product:"",units:1,unitCost:1,vatRate:0.16});
+    renderInvoiceLines();
+    updateRetentionAdvice();
+  });
+  document.getElementById("registerCommercialDocBtn").addEventListener("click", ()=>{
+    const company = getActiveCompany();
+    const data = {
+      opType: document.getElementById("docOpType").value,
+      date: document.getElementById("docDate").value,
+      invoice: document.getElementById("docInvoiceNum").value.trim(),
+      control: document.getElementById("docControlNum").value.trim(),
+      rif: document.getElementById("docPartyRif").value.trim(),
+      name: document.getElementById("docPartyName").value.trim(),
+      partySpecial: document.getElementById("docPartySpecial").value,
+      payMethod: document.getElementById("docPayMethod").value,
+      lines: state.invoiceLines.map(l=>({...l})),
+    };
+    const base = data.lines.reduce((s,l)=>s+l.units*l.unitCost,0);
+    const vat = data.lines.reduce((s,l)=>s+l.units*l.unitCost*l.vatRate,0);
+    const evalRes = evaluateRetentions(company, data.opType, data.partySpecial, base, vat);
+    data.retIva = document.getElementById("chkRetIva").checked?evalRes.retIva:0;
+    data.retMun = document.getElementById("chkRetMun").checked?evalRes.retMun:0;
+    if(!data.invoice||!data.rif||!data.name||data.lines.length===0){
+      notify("Completa todos los campos", true); return;
+    }
+    addInvoiceToCompany(data);
+    renderAll();
+  });
+  // Asiento manual
+  document.getElementById("registerManualEntryBtn").addEventListener("click", ()=>{
+    const data = {
+      date: document.getElementById("manDate").value,
+      desc: document.getElementById("manDesc").value.trim() || "Asiento manual",
+      cashFlow: document.getElementById("manCashFlow").value,
+      debitAcc: document.getElementById("manDebitAcc").value,
+      creditAcc: document.getElementById("manCreditAcc").value,
+      amount: parseNum(document.getElementById("manAmount").value),
+    };
+    if(data.debitAcc===data.creditAcc){ notify("Debe y Haber no pueden ser la misma cuenta", true); return; }
+    addManualEntryToCompany(data);
+    renderAll();
+  });
+  // Ajuste inflación
+  document.getElementById("postInflationEntryBtn").addEventListener("click", ()=>{
+    const company = getActiveCompany();
+    company.inpcStart = parseNum(document.getElementById("inpcStartInput").value)||100;
+    company.inpcEnd = parseNum(document.getElementById("inpcEndInput").value)||128;
+    saveSuiteToStorage();
+    postInflationAdjustment();
+  });
+  ["inpcStartInput","inpcEndInput"].forEach(id=>{
+    document.getElementById(id)?.addEventListener("input", ()=>{
+      const c = getActiveCompany();
+      c.inpcStart = parseNum(document.getElementById("inpcStartInput").value)||100;
+      c.inpcEnd = parseNum(document.getElementById("inpcEndInput").value)||128;
+      renderInflation();
+    });
+  });
+  // FS mode
+  document.querySelectorAll(".btn-fs-mode").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.fsMode = btn.getAttribute("data-fsmode");
+      document.querySelectorAll(".btn-fs-mode").forEach(b=>b.classList.toggle("active", b===btn));
+      renderStatements();
+    });
+  });
+  // COA
+  document.getElementById("coaSearchInput")?.addEventListener("input", e=>{
+    state.coaQuery = e.target.value;
+    renderCOA();
+  });
+  document.querySelectorAll(".rubro-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.coaRubro = btn.getAttribute("data-rubro");
+      document.querySelectorAll(".rubro-btn").forEach(b=>b.classList.toggle("active", b===btn));
+      renderCOA();
+    });
+  });
+  document.getElementById("newAccountBtn").addEventListener("click", ()=> openAccountModal(null));
+  document.getElementById("cancelAccountBtn").addEventListener("click", ()=>{
+    document.getElementById("accountModal").classList.remove("open");
+  });
+  document.getElementById("saveAccountBtn").addEventListener("click", ()=>{
+    const company = getActiveCompany();
+    const code = document.getElementById("accCode").value.trim();
+    const name = document.getElementById("accName").value.trim();
+    if(!code||!name){ notify("Completa código y nombre", true); return; }
+    if(state.editingAccountCode){
+      const acc = company.coa.find(a=>a.code===state.editingAccountCode);
+      if(acc){
+        acc.name = name;
+        acc.rubro = document.getElementById("accRubro").value;
+        acc.nature = document.getElementById("accNature").value;
+        acc.usage = document.getElementById("accUsage").value;
+      }
+    } else {
+      if(company.coa.some(a=>a.code===code)){ notify("Ya existe una cuenta con ese código", true); return; }
+      company.coa.push({
+        code, name,
+        rubro: document.getElementById("accRubro").value,
+        nature: document.getElementById("accNature").value,
+        usage: document.getElementById("accUsage").value,
+      });
+    }
+    saveSuiteToStorage();
+    document.getElementById("accountModal").classList.remove("open");
+    renderCOA();
+    populateManualAccountSelects();
+    notify("Plan de cuentas actualizado.");
+  });
+  // Leyes
+  document.getElementById("lawSearchInput")?.addEventListener("input", e=>{
+    state.lawQuery = e.target.value;
+    renderLaws();
+  });
+  document.querySelectorAll(".law-cat-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.lawCat = btn.getAttribute("data-lawcat");
+      document.querySelectorAll(".law-cat-btn").forEach(b=>b.classList.toggle("active", b===btn));
+      renderLaws();
+    });
+  });
+  // Edición de asiento
+  document.getElementById("cancelEditEntryBtn").addEventListener("click", ()=>{
+    document.getElementById("editEntryModal").classList.remove("open");
+  });
+  document.getElementById("addEditLineBtn").addEventListener("click", ()=>{
+    state.editLines.push({code:getActiveCompany().coa[0].code, debit:0, credit:0});
+    renderEditLines();
+  });
+  document.getElementById("saveEditEntryBtn").addEventListener("click", ()=>{
+    if(!state.editingEntryId) return;
+    updateJournalEntry(state.editingEntryId, {
+      date: document.getElementById("editEntryDate").value,
+      desc: document.getElementById("editEntryDesc").value,
+      lines: state.editLines,
+    });
+    document.getElementById("editEntryModal").classList.remove("open");
+    renderAll();
+  });
+  // Mayor filter
+  document.getElementById("ledgerAccountFilter")?.addEventListener("change", renderAnalyticalLedger);
+  // CSV
+  document.getElementById("csvDiarioBtn").addEventListener("click", exportDiarioCSV);
+  document.getElementById("csvMayorBtn").addEventListener("click", exportMayorCSV);
+  document.getElementById("csvVentasBtn").addEventListener("click", exportVentasCSV);
+  document.getElementById("csvComprasBtn").addEventListener("click", exportComprasCSV);
+  document.getElementById("csvKardexBtn").addEventListener("click", exportKardexCSV);
+  document.getElementById("csvFSBtn").addEventListener("click", exportFSCSV);
+  // PDF
+  document.getElementById("pdfDiarioBtn").addEventListener("click", printDiario);
+  document.getElementById("pdfMayorBtn").addEventListener("click", printMayor);
+  document.getElementById("pdfVentasBtn").addEventListener("click", ()=>{ printSeniat(); });
+  document.getElementById("pdfComprasBtn").addEventListener("click", ()=>{ printSeniat(); });
+  document.getElementById("pdfKardexBtn").addEventListener("click", printKardex);
+  document.getElementById("pdfFSBtn").addEventListener("click", printFS);
+  // Impresión
+  document.getElementById("printFSBtn").addEventListener("click", printFS);
+  document.getElementById("printNotesBtn").addEventListener("click", printNotes);
+  document.getElementById("printCurrentSideBtn").addEventListener("click", ()=>{
+    switch(state.activeTab){
+      case "FS": printFS(); break;
+      case "NOTES": printNotes(); break;
+      case "ERP":
+        if(state.erpSubTab==="DIARIO") printDiario();
+        else if(state.erpSubTab==="MAYOR") printMayor();
+        else if(state.erpSubTab==="SENIAT") printSeniat();
+        else if(state.erpSubTab==="KARDEX") printKardex();
+        else notify("Selecciona una sub-pestaña imprimible.", true);
+        break;
+      default: window.print();
+    }
+  });
+  // Dossier
+  document.getElementById("openCorpPdfBtn").addEventListener("click", ()=>{
+    renderDossier();
+    document.getElementById("corporatePdfModal").classList.add("open");
+  });
+  document.getElementById("closeCorpPdfBtn").addEventListener("click", ()=>{
+    document.getElementById("corporatePdfModal").classList.remove("open");
+  });
+  document.getElementById("dossierTargetSelect").addEventListener("change", renderDossier);
+  document.getElementById("triggerDossierPrintBtn").addEventListener("click", ()=>{
+    document.body.classList.add("printing-dossier");
+    setTimeout(()=>{
+      window.print();
+      setTimeout(()=>{ document.body.classList.remove("printing-dossier"); }, 600);
+    }, 50);
+  });
+  // Export/Import
+  document.getElementById("exportJsonBtn").addEventListener("click", ()=>{
+    const data = {activeCompanyId: state.activeCompanyId, companies: state.companies};
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `respaldo_suite_v6_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("Respaldo descargado.");
+  });
+  document.getElementById("importJsonBtn").addEventListener("click", ()=>{
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = ".json";
+    input.addEventListener("change", ev=>{
+      const file = ev.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try{
+          const data = JSON.parse(e.target.result);
+          if(!data.companies||!Array.isArray(data.companies)) throw new Error("Formato inválido");
+          state.companies = data.companies;
+          state.activeCompanyId = data.activeCompanyId || data.companies[0].id;
+          state.companies.forEach(c=>ensureDefaults(c));
+          saveSuiteToStorage();
+          renderAll();
+          notify("Respaldo restaurado.");
+        }catch(err){ notify("JSON inválido: "+err.message, true); }
+      };
+      reader.readAsText(file);
+    });
+    input.click();
+  });
+  // SVG Export
+  document.getElementById("exportSvgSideBtn").addEventListener("click", ()=>{
+    const svg = document.getElementById("commercialCycleSvg");
+    const data = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([data], {type:"image/svg+xml"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mapa_ciclo_contable.svg";
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("SVG exportado.");
+  });
+  // Toast
+  document.getElementById("toastCloseBtn").addEventListener("click", ()=>{
+    document.getElementById("toastBar").classList.remove("show");
+  });
+  document.getElementById("resetNotesBtn")?.addEventListener("click", ()=>{
+    const c = getActiveCompany();
+    c.notes = Object.fromEntries(NIIF18_NOTE_TEMPLATES.map(n=>[n.id,n.body]));
+    saveSuiteToStorage();
+    renderNotes();
+    notify("Plantillas restauradas.");
+  });
+}
+
+// Arranque
+(function init(){
+  loadSuiteFromStorage();
+  setupEventListeners();
+  renderAll();
+  switchTab("MAP");
+  notify("Bienvenido a la Suite Contable v6 (sidebar, multi-moneda, PDF, facturas multi-línea).");
+})();
+</script>
+</body>
+</html>
